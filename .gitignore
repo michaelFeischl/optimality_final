@@ -1,0 +1,7 @@
+.venv/
+.cache/
+__pycache__/
+*.pyc
+out/
+# Keep the figure even when the containing repository ignores PDF files.
+!output/planar/constant_mixed_rates.pdf

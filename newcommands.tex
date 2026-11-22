@@ -1,0 +1,208 @@
+%% Fix spacing with left and right
+\let\originalleft\left
+\let\originalright\right
+\renewcommand{\left}{\mathopen{}\mathclose\bgroup\originalleft}
+\renewcommand{\right}{\aftergroup\egroup\originalright}
+
+%%Commands 
+\newcommand{\R}{{\mathbb R}}
+\newcommand{\N}{{\mathbb N}}
+\newcommand{\C}{{\mathbb C}} 
+\newcommand{\Q}{\mathcal{Q}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\I}{\mathcal{I}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\TT}{\mathbb{T}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\X}{\mathcal{X}}
+\newcommand{\Y}{\mathcal{Y}}
+
+%% Custom SCR (smallest common refinement) and LCC (largest common coarsening) command
+\newcommand\SCR\ovee
+\newcommand\LCC\owedge
+%\makeatletter
+%\newcommand{\SCR}{\mathbin{\mathpalette\SCR@{}}}
+%\newcommand{\SCR@}[2]{%
+%	\ooalign{%
+%		\hidewidth$\m@th#1\vee$\hidewidth\cr
+%		$\m@th#1\bigcirc$\cr
+%	}%
+%}
+%\newcommand{\LCC}{\mathbin{\mathpalette\LCC@{}}}
+%\newcommand{\LCC@}[2]{%
+%	\ooalign{%
+%		\hidewidth$\m@th#1\wedge$\hidewidth\cr
+%		$\m@th#1\bigcirc$\cr
+%	}%
+%}
+%\makeatother
+
+
+%MF commands
+\newcommand{\PP}[1]{\mathcal{P}^{#1}}
+\renewcommand{\SS}[1]{\mathcal{S}^{#1}}
+\newcommand{\PPk}{\PP k}
+\newcommand{\PPp}{\PP p}
+\newcommand{\SSk}{\SS k}
+\newcommand{\SSp}{\SS p}
+\newcommand{\QQ}{\Q}
+\newcommand{\QQred}{\Q^{\LCC}}
+\newcommand{\Tred}{\T^{\LCC}}
+\newcommand{\DOF}{\mathcal N}
+\newcommand{\set}[2]{\left\{#1\ :\ #2\right\}}
+\newcommand{\norm}[2]{\left\|#1\right\|_{#2}}
+\newcommand{\dual}[3][L^2(L^2(\Omega))]{\left\langle#2,#3\right\rangle_{#1}}
+
+% space-time commands
+\newcommand{\Pit}[1][{\mathcal I}]{\Pi^{k-1}_{{#1}}}
+\newcommand{\Pitx}[1][{\mathcal Q}]{P_D}
+\newcommand{\Pix}[1][{\mathcal T}]{\Pi^{p}_{{#1}}}
+
+\renewcommand{\P}{\mathbb P}
+\renewcommand{\div}{\operatorname{div}}
+\DeclareMathOperator{\id}{id}
+\newcommand{\osc}{\ensuremath{\mathrm{osc}}}
+\DeclareMathOperator{\curl}{Curl}
+
+\newcommand{\ndof}{{\rm ndof}}
+
+\newcommand{\trb}[1]{|\!|\!|#1|\!|\!|}
+\newcommand{\TRB}[1]{\left|\!\left|\!\left|#1\right|\!\right|\!\right|}
+\renewcommand{\d}{\;\mathrm{d}}
+
+% level l dependent
+\newcommand{\ul}{u_\ell}
+\newcommand{\ula}{u_{\ell+1}}
+\newcommand{\Tl}{\mathcal{T}_\ell}
+\newcommand{\El}{\mathcal{E}_\ell}
+\newcommand{\mul}{\mu_\ell}
+\newcommand{\mull}{\mu_{\ell+1}}
+\newcommand{\etal}{\eta_\ell}
+\newcommand{\sigmal}{\sigma_\ell}
+\newcommand{\dll}{\delta_{\ell,\ell+1}}
+\newcommand{\el}{e_{\ell}}
+
+% 2-level notation
+\newcommand{\QQt}{\widehat{\mathcal \QQ}}
+\newcommand{\Yd}{ \Y^\dagger}
+\newcommand{\Dd}{D^\dagger}
+\newcommand{\It}{\widehat{\I}}
+\newcommand{\Rd}[1][\I]{R_{#1}^\dagger}
+\newcommand{\Rdt}[1][\I]{\widehat{R}_{#1}^\dagger}
+\newcommand{\uh}{u_\QQ}
+\newcommand{\uht}{\widehat{u}_\QQ}
+\newcommand{\vh}{v_\QQ}
+\newcommand{\vht}{\widehat{v}_\QQ}
+\newcommand{\vhta}{\widehat{v}_{\QQ,0}}
+\newcommand{\wh}{w_\QQ}
+\newcommand{\eht}{\widehat{e}_\QQ}
+
+%% functions
+\newcommand{\uP}{u_h}
+\newcommand{\uPt}{\widehat{u}_h}
+\newcommand{\vP}{v_h}
+\newcommand{\vPt}{\widehat{v}_h}
+
+%% subscripts
+\renewcommand{\P}{\mathrm{P}}
+
+
+%% Special constants
+\newcommand{\normhpw}{\|h\|_\pw}
+\newcommand{\Const}[1]{C_{\rm #1}}
+\newcommand{\CM}{}
+\newcommand{\CIM}{\Const{M}}
+\newcommand{\CG}{\Lambda_{\rm \Gamma}}
+\newcommand{\CJ}{\|J\|}
+\newcommand{\LJ}{\Lambda_{\rm J}}
+\newcommand{\Cqb}{C_{\rm qb}}
+\newcommand{\Cinv}{C_{\rm inv}}
+\newcommand{\Ctr}{C_{\rm tr}}
+\newcommand{\Lll}{M_{1}}
+\newcommand{\Lllb}{M_{2}}
+\newcommand{\w}{\mathrm{P}}
+\newcommand{\nc}{\mathrm{nc}}
+\newcommand{\hinv}{h^{(-1)}} 
+
+% jumps and means
+\newcommand{\mean}[2][F]{\left<#2\right>_{#1}}
+\newcommand{\jump}[2][F]{\left[#2\right]_{#1}}
+
+%% Theoremstyle
+\theoremstyle{definition}
+\newtheorem{defn}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newtheorem{assumption}{Assumption}
+
+%% Misc
+\newcommand*{\QED}[1][$\square$]{%
+\leavevmode\unskip\penalty9999 \hbox{}\nobreak\hfill
+    \quad\hbox{#1}%
+}
+
+%% Constant counter
+\usepackage{totcount}
+\newtotcounter{nconst}
+\makeatletter
+\newcount\rc@count
+\rc@count=1\relax
+
+% initialize list of constants
+\let\rc@clearconstantlist\empty
+
+% This command takes the name of a constant and undefines it.
+\newcommand\rc@clearconstant[1]{\global\expandafter\let\csname rc@const@#1\endcsname\undefined}
+
+% Iterate over the lists of
+\newcommand\resetconstants[1]{%
+    \def\rc@constname{#1}% Set the new base name of the constants to the argument
+    \global\rc@count=1\relax % Reset the constant counter to 1
+    \bgroup 
+        \let\\\rc@clearconstant % map over the list of constants that have been defined, clearing each of them.
+        \rc@clearconstantlist
+        \global\let\rc@clearconstantlist\empty % Globally empty the list of constants.
+    \egroup
+}
+\newcommand\const[1]{%
+    \@ifundefined{rc@const@#1}{%
+        % Globally store the expansion of the current constant in a macro
+        \expandafter\xdef\csname rc@const@#1\endcsname{%
+           \noexpand\rc@useconst{\rc@constname}{\the\rc@count}%
+        }%
+        % Add this macro to the list of things that need to be cleared.
+        \g@addto@macro\rc@clearconstantlist{\\{#1}}%
+		\global\setcounter{nconst}{\the\rc@count}\relax
+        \global\advance\rc@count1\relax
+    }{}%
+    % Display the output
+    \csname rc@const@#1\endcsname
+}
+
+% Redefine this command to change the way that the constants are typeset.
+% #1 -- the letter, i.e., D or E
+% #2 -- the number of the constant, i.e., 1, 2
+\newcommand\rc@useconst[2]{\ensuremath{#1_{#2}}}
+\makeatother
+
+%% Make constants C_i
+	\resetconstants{C}
+
+%	%% HEADER
+%	%%% ALGORITHM KEYWORDS %%%
+%	\newcommand\Keyword[1]{{\sffamily\bfseries #1}}
+%	\newcommand\Do{\enskip\Keyword{do}}
+%	\newcommand\Fi{\enskip\Keyword{fi}}
+%	\newcommand\For{\Keyword{for}\enskip}
+%	\newcommand\If{\Keyword{if}\enskip}
+%	\newcommand\Input{\noindent\Keyword{Input:}\enskip}
+%	\newcommand\Then{\enskip\Keyword{then}}
+%	\newcommand\Od{\enskip\Keyword{od}}
+%	\newcommand\Output{\noindent\Keyword{Output:}\enskip}
+%	\newcommand\Return{\Keyword{return}}

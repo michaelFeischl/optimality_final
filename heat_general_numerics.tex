@@ -1,0 +1,168 @@
+\section{Numerical experiments}\label{gen:numerics}
+\subsection{Constant data on an L-shaped domain}\label{gen:planar-constant}
+Let $\Omega=(-1,1)^2\setminus([0,1)\times(-1,0])$ and $\tend=1$.
+We set $f=1$ and $u_0=1$ and impose homogeneous Dirichlet data on
+$(0,1]\times\partial\Omega$.
+The initial value belongs to $L^2(\Omega)$. On a mesh $\QQ$,
+write $M$ for the triangulation on its first slab and $P_M$ for the
+spatial $L^2$ projection onto $\SS 1_0(M)$. We prescribe
+$u_{\QQ}(0)=P_M1$ by the consistent mass matrix. We use degree $p=1$
+in space and $k=2$ in time. At an interface the right Radau value
+belongs to the common spatial space of the two slabs and supplies
+the incoming value on the next slab. We measure
+\begin{equation}\label{gen:eta-aug}
+ \eta_{\rm aug}(\QQ)^2
+ = \sum_{I\in\I_{\QQ}}\eta_t(I)^2
+   +\sum_{Q\in\QQ}\eta_x(Q)^2+\|1-P_M1\|_{L^2(\Omega)}^2 .
+\end{equation}
+The first two terms are given by
+\eqref{inst:time-ind}--\eqref{inst:space-ind}, including the endpoint
+terms for changing spatial meshes. Here $d(I)=0$ for every $I$.
+The constant initial datum lies outside the resolved-trace hypothesis
+of Theorem~\ref{gen:instance}.
+
+For completeness, on each fixed mesh the augmented estimator controls
+the graph-norm error. Let $v$ solve the continuous heat equation with
+load $1$ and initial value $P_M1$. Its Galerkin solution is $u_\QQ$.
+The reliability and efficiency bounds of
+Theorem~\ref{radau:thm:reliability_efficiency} apply to
+$v-u_\QQ$, with zero load oscillations. Heat stability gives
+$\|u-v\|_{\X}\lesssim\|1-P_M1\|_{L^2(\Omega)}$, and trace continuity
+gives $\|1-P_M1\|_{L^2(\Omega)}\lesssim\|u-u_\QQ\|_{\X}$.
+The triangle inequality in both directions yields
+$\|u-u_\QQ\|_{\X}\lesssim\eta_{\rm aug}(\QQ)
+\lesssim\|u-u_\QQ\|_{\X}$ with the mesh dependence of the efficiency
+bound in Theorem~\ref{radau:thm:reliability_efficiency}.
+This argument applies separately to each
+choice of $M$.
+
+For the spatial tree search on a candidate first slab we use a local
+approximation error for the initial datum. Let $m_T$ denote the number
+of vertices of a triangle $T$ on $\partial\Omega$, and set
+\[
+ e_0(T)=\min_{\substack{v\in\PP 1(T)\\
+                     v(z)=0\ \text{at each boundary vertex of }T}}
+              \|1-v\|_{L^2(T)}^2
+       =\frac{|T|m_T}{3(4-m_T)} .
+\]
+Indeed, if $d_i=1-v(z_i)$, the squared norm equals
+$|T|\big(\sum_i d_i^2+(\sum_i d_i)^2\big)/12$. At its minimum the
+free values are $-m_T/(4-m_T)$ and the prescribed values are one.
+For a conforming triangulation $M$ this gives
+\[
+ \sum_{T\in M}e_0(T)\le\|1-P_M1\|_{L^2(\Omega)}^2
+       \le \tfrac32\sum_{T\in M}e_0(T).
+\]
+The lower bound follows by restricting $P_M1$ to the elements. For
+the upper bound choose the continuous affine finite element function
+with nodal values one at interior vertices and zero at boundary
+vertices. Its squared error on $T$ is $|T|m_T(m_T+1)/12\le3e_0(T)/2$.
+In the finite first-slab forest we charge the sum of the fine-leaf
+errors once, and at an internal node charge the excess of $e_0(T)$
+over the fine-leaf sum beneath it. For the temporal interface cost
+at zero we use the gradient of the fine discrete trace.
+
+\subsection{Adaptive and uniform meshes}
+The common initial mesh has one time slab. Split each of the three
+unit squares along its diagonal, use that diagonal as the refinement
+edge of both triangles, and bisect all triangles twice. This gives
+$24$ initial triangles. Each time mark
+quarters its slab. Each spatial mark requests a newest-vertex
+bisection with conforming closure. We use $\Const{grad}=4$ and
+$\Const{rCFL}=128$. D\"orfler marking with $\theta=1/2$ pools the
+squared time indicators per slab and the squared spatial indicators
+per prism, adding $\|1-P_M1\|_{L^2(T)}^2$ to each first-slab spatial
+indicator. We apply Algorithm~\ref{inst:algorithm} to the augmented estimator
+with the additional initial-data term in the tree scores. The
+fine-mesh and acceptance tolerances are $0.65\eta_{\rm aug}(\QQ_\ell)$
+and $0.82\eta_{\rm aug}(\QQ_\ell)$, respectively. Each budget search
+starts at $B=24$. We chose these factors empirically and recomputed
+the estimator on each candidate passing the score test.
+
+For the uniform comparison take $4^j$ time slabs and $6\cdot2^g$
+triangles per slab, $j\ge0$, $g\ge2$. We enumerate the two levels
+independently, subject to the same reverse CFL bound. Thus at budget
+$N$ the uniform value is
+\[
+ E_{\rm unif}(N)=\min\{\eta_{\rm aug}(\QQ_{g,j}):
+       6\cdot 2^g4^j\le N,\quad 2^{1-g}\le128\cdot4^{-j}\}.
+\]
+For an independent solution diagnostic let
+$\psi(x,y)=\sin(\pi x)\sin(\pi y)$ and $\lambda_\psi=2\pi^2$. Testing the
+weak equation with $\psi\in H^1_0(\Omega)$ gives
+$m'+\lambda_\psi m=(1,\psi)=4/\pi^2$, where $m(t)=(u(t),\psi)$.
+Since $m(0)=4/\pi^2$, the exact moment is
+\[
+ m(t)=\frac4{\pi^2}\big(\lambda_\psi^{-1}+
+                     (1-\lambda_\psi^{-1})e^{-\lambda_\psi t}\big).
+\]
+We also record $e_\psi=\|m-(u_{\QQ},\psi)\|_{L^2(0,1)}$.
+This quantity measures one spatial moment over the whole time interval.
+
+\subsection{Results}
+\begin{table}[htbp]
+\centering
+\caption{Constant data on the L-shaped domain. Each row is an
+accepted mesh with nonuniform time steps and changing spatial meshes.
+The uniform column uses the same upper bound $N$ on the prism count.}
+\label{gen:constant-table}
+\begin{tabular}{rrrrr}
+\hline
+$N$ & Time slabs & $\eta_{\rm aug}(\QQ_\ell)$ & $E_{\rm unif}(N)$
+ & Adaptive $e_\psi$\\
+\hline
+   632 & 10 & 2.40963 & 2.91142 & $7.90\,10^{-3}$\\
+  1820 & 13 & 1.97443 & 2.14066 & $5.84\,10^{-3}$\\
+  5764 & 16 & 1.50224 & 2.14066 & $2.69\,10^{-3}$\\
+ 16329 & 19 & 1.21619 & 1.98558 & $1.33\,10^{-3}$\\
+ 52833 & 22 & 0.98608 & 1.44176 & $5.92\,10^{-4}$\\
+ 74644 & 22 & 0.74307 & 1.44176 & $4.61\,10^{-4}$\\
+228398 & 25 & 0.57457 & 1.35535 & $3.56\,10^{-4}$\\
+\hline
+\end{tabular}
+\end{table}
+The uniform comparison comprises $58$ admissible products through
+$393216$ prisms. The first accepted adaptive mesh with
+$\eta_{\rm aug}\le1$ has $52833$ prisms. The smallest uniform product
+meeting the same tolerance has $393216$ prisms, with $256$ time slabs
+and $1536$ triangles per slab, and gives $\eta_{\rm aug}=0.98954$.
+Thus the uniform mesh uses $7.44$ times as many prisms at this
+tolerance. On the seven budgets of Table~\ref{gen:constant-table},
+unweighted least squares for $\log E=a-s\log N$ gives $s=0.241$ for
+the adaptive estimator and $s=0.128$ for $E_{\rm unif}$. On the five
+budgets $N\ge5764$ the corresponding exponents are $0.264$ and
+$0.141$. These rates describe the measured range.
+
+The moment diagnostic allows a separate comparison at $N=228398$.
+The adaptive mesh gives $e_\psi=3.565\cdot10^{-4}$. Among the
+affordable uniform products, the minimizer of $\eta_{\rm aug}$ gives
+$e_\psi=4.579\cdot10^{-4}$, whereas the minimizer of $e_\psi$ itself
+gives $1.462\cdot10^{-4}$ on $196608$ prisms. Thus the choice of
+error measure matters in this example.
+
+On the final adaptive mesh the time steps range from $4^{-8}$ to
+$4^{-1}$. The first slab has $40554$ triangles and the last has
+$1412$. In total $92.1\%$ of the prisms lie in $(0,1/64]$.
+Figure~\ref{gen:fig-constant} shows how the spatial mesh changes as
+the solution moves away from the initial layer.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{output/planar/constant_mixed_rates.pdf}
+\caption{Constant data on the L-shaped domain. The left panel shows
+the augmented Radau estimator for the accepted meshes, the best
+affordable uniform product, and uniform meshes with squared triangle
+diameter twice the time step. The right panel gives the triangle
+count on each of the $25$ final slabs. Marks on the time axis denote
+slab endpoints.}
+\label{gen:fig-constant}
+\end{figure}
+The generator \path{implementation/example_planar_constant.py} writes
+the computed estimators, moment errors, and intermediate refinement
+counts to \path{output/planar/constant_mixed.csv}. The final slab
+profile is in \path{output/planar/constant_final_slabs.csv}.
+The plotting script \path{implementation/plot_planar_constant.py}
+reads these two files and produces
+\path{output/planar/constant_mixed_rates.pdf}.
+All paths are relative to the paper directory. From that directory,
+\texttt{make plots} redraws the figure from the supplied data, and
+\texttt{make reproduce} reruns the experiment and redraws the figure.

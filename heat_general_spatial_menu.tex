@@ -1,0 +1,152 @@
+\subsection{Realization on conforming spatial meshes}\label{gen:spatial-menu}
+Let $I_i=(t_{i-1},t_i]$, $s_i=|I_i|$, and $S(M)=\SS p_0(M)$.
+Consider any path obeying the time grading and any spatial cores
+$M_i\succeq G_{I_i}$. Form $U$ by \eqref{gen:sp-overlay}.
+Both $U_i$ and $U_{i+1}$ refine $M_i\vee M_{i+1}$. Consequently the
+reduced mesh on $I_i$ refines $M_i$, also at the final endpoint.
+This gives reverse CFL on $U$ with the original constant. All spatial
+partitions are conforming. We verify that $U$ is reachable through
+admissible intermediate meshes. Let $G(s)$ be the uniform floor
+with cutoff $\Const{rCFL}s$, so $G_I=G(|I|/\Const{grad})$.
+At stage $j$ truncate the target temporal forest at generation $j$ on
+every initial root. The successor-to-predecessor ratio in this truncation is at
+most $\Const{grad}$. Indeed, on either side of a truncated interface
+the length is the maximum of the incident final leaf length and
+the initial root length divided by $m^j$. The ratio of these maxima
+is bounded by the larger of the two component ratios. Within one
+root the second ratio is one, and across initial roots it satisfies
+initial admissibility.
+
+On each stage slab $J$, retain all previously inherited uniform floors
+and add $G(|J|)$ and $G(|J^-|)$, omitting the predecessor term at
+zero. At each interface both sides now contain the left slab's floor.
+These meshes start by a spatial refinement of the initial slabs and
+advance by temporal subdivision with spatial refinement. Even if
+spatial refinements have to precede a temporal subdivision, prepare
+the parent with the finest of its children's required floors before
+subdivision. For this precaution the rightmost child can require no
+finer floor than the leftmost, since the children have equal length and
+the only distinct predecessor is the old left neighbor's last child.
+Every floor so inherited on a target leaf $I_i$ has argument at least
+$s_i/\Const{grad}$. For an ancestor $J$ of $I_i$ this follows from
+$|J|\ge s_i$ and $|J^-|\ge |J|/\Const{grad}$. For the advance
+preparation it follows from stage grading and the equal lengths of
+the children. Thus the final floors are contained in $M_i$ on every
+slab and spatial refinement reaches $U$. In a synchronous refinement
+of the time forest, each generation is a single marked refinement
+step. An overlay takes the union of
+the internal spatial tree nodes. Thus
+\begin{equation}\label{gen:sp-overlay-cost}
+          \sum_i\# M_i\le\#U\le3\sum_i\# M_i .
+\end{equation}
+
+\begin{lemma}[Transfer to the three spatial overlays]\label{gen:sp-transfer}
+Let $w$ be continuous on the time partition, with
+$w|_{I_i}\in\PP k(I_i;V)$ and $w(0)=u_0$. Write
+\[
+ D_{\mathcal I}(w)^2=\|u_F-w\|_{\X}^2+
+   \sum_i\big(\|(1-R_{I_i})\nabla w\|_{I_i\times\Omega}^2+d(I_i)\big).
+\]
+The realization \eqref{gen:sp-overlay} satisfies
+\begin{equation}\label{gen:sp-up}
+ \eta(U)\le C\bigg(\eta(F)+D_{\mathcal I}(w)
+                     +\Big(\sum_i E_{I_i}(M_i)\Big)^{1/2}\bigg).
+\end{equation}
+The constant is uniform in the time partition, the meshes and the data.
+\end{lemma}
+\begin{proof}
+Let $P_i$ denote the $L^2(\Omega)$ projection onto $S(M_i)$,
+$b_i=P_iw$ and $a_i=w-b_i$. Set $A_i=\|a_i\|_{L^2(I_i;V)}$ and
+$H_i=\max_{T\in M_i}\operatorname{diam}(T)$. Spatial $V$ stability of $P_i$,
+quasi-optimality and the Dirichlet localization inequality
+\eqref{inst:space-decouple}, applied at almost every $t$, imply
+\begin{equation}\label{gen:sp-a}
+ \Big(\sum_i A_i^2\Big)^{1/2}\lesssim
+     \|w-u_F\|_{L^2(V)}+\Big(\sum_i E_{I_i}(M_i)\Big)^{1/2}.
+\end{equation}
+For $g\in V$ with $P_i g=0$,
+$\|g\|_{L^2}\lesssim H_i\|g\|_V$ by first-order $L^2$ approximation.
+Testing against $z-P_i z$ for $z\in V$ therefore yields
+$\|g\|_{V^*}\lesssim H_i^2\|g\|_V$.
+Apply this to $a_i'(t)$ and use polynomial inverse estimation in time.
+Since $H_i^2\le\Const{rCFL}s_i$, we obtain
+$\|a_i'\|_{L^2(I_i;V^*)}\lesssim H_i^2 s_i^{-1} A_i\lesssim A_i$.
+
+Let $z_i$ be the $L^2(\Omega)$ projection of $w(t_i)$ onto
+$S(M_i\vee M_{i+1})$ for $1\le i<r$. Take $z_r=b_r(t_r)$ and
+$z_0=u_0$. Correct $b_i$ by the affine function $c_i$ with values
+$d_i^L=z_{i-1}-b_i(t_{i-1})$ and $d_i^R=z_i-b_i(t_i)$ at the endpoints.
+Both values lie in $S(U_i)$ and are orthogonal to $S(M_i)$ in $L^2$,
+since the endpoint projection spaces contain $S(M_i)$. At $t_0$
+the discrepancy vanishes. At either endpoint $y$ the $V$ stability
+of the endpoint projector bounds the appropriate discrepancy by
+$C\|a_i(y)\|_V$. Polynomial evaluation thus gives
+$s_i(\|d_i^L\|_V^2+\|d_i^R\|_V^2)\lesssim A_i^2$. The orthogonality
+estimate just proved, applied to $d_i^R-d_i^L$, bounds
+$s_i^{-1}\|d_i^R-d_i^L\|_{V^*}^2$ by $C H_i^4s_i^{-2} A_i^2$.
+Hence $\|c_i\|_{X_{I_i}}\lesssim A_i$. The piecewise function
+$v|_{I_i}=b_i+c_i$ is a conforming trial on $U$ with the correct
+initial value and $\|v-w\|_{\X}^2\lesssim\sum_i A_i^2$.
+Both $v|_{I_i}$ and $b_i$ belong to $Y_{I_i}$ on $U$ as defined in \eqref{proof:slab-perturb}, since
+$S(M_i)$ is contained in the right-endpoint space.
+The slab perturbation estimate \eqref{proof:slab-perturb} gives
+$\eta_i(U;v)\le\eta_i(U;b_i)+C A_i$.
+
+It remains to estimate $\eta_i(U;b_i)$ with the original load.
+The temporal part is bounded by
+$\|(1-R_{I_i})\nabla w\|_{I_i\times\Omega}+d(I_i)^{1/2}+C A_i$
+by stability of the Radau interpolant on temporal polynomials.
+On each physical spatial cell, both its size and the reduced size
+are bounded by the size of its containing element of $M_i$.
+The contraction of $E_{I_i}$ in \eqref{inst:space-ind} therefore
+bounds the spatial part squared by
+\begin{equation}\label{gen:sp-broken-res}
+ \sum_{T\in M_i}\bigg(h_T^2\|f-b_i'+\Delta b_i\|_{I_i\times T}^2+
+        \sum_{L\subset\partial T\cap\Omega}
+        h_T\|[\nabla b_i]\cdot\nu_L\|_{I_i\times L}^2\bigg).
+\end{equation}
+Indeed, the fine faces interior to one element of $M_i$ have zero jump,
+and the other fine faces partition the faces $L$ of $M_i$.
+
+We give the residual estimate for \eqref{gen:sp-broken-res} since
+efficiency with a general reduced-to-slab mesh-size ratio is
+insufficient here. Fix almost every $t\in I_i$, suppress $t$,
+and put $g=u'-b_i'\in V^*$, $e=u-b_i\in V$,
+$R_T=f-b_i'+\Delta b_i$ and $\rho_T=\pi_T^pf-b_i'+\Delta b_i$.
+For $\omega\subset\Omega$ take the dual of $H^1_0(\omega)$ in its
+gradient norm and restrict $g$ by zero extension of tests.
+On $T$, test $g+Ae$ by the element bubble times $\rho_T$.
+This bubble vanishes on $\partial T$ and its weighted polynomial
+mass is equivalent to the unweighted mass on the reference simplex.
+Scaling gives
+\[
+ h_T\|R_T\|_T\lesssim\|g\|_{H^{-1}(T)}+
+                \|\nabla e\|_T+h_T\|(1-\pi_T^p)f\|_T .
+\]
+For a shared face $L$, write $j_L=[\nabla b_i]\cdot\nu_L$ and let
+$\omega_L$ be its two-element patch. Extend the face polynomial $j_L$
+into both elements, preserving its trace, and multiply by the face
+bubble which vanishes on $\partial\omega_L$. On the reference simplices
+polynomial norm equivalence and scaling give a test $\psi_L$ such that
+$|(j_L,\psi_L)_L|\gtrsim\|j_L\|_L^2$,
+$\|\psi_L\|_{\omega_L}\lesssim h_T^{1/2}\|j_L\|_L$ and
+$\|\nabla\psi_L\|_{\omega_L}\lesssim h_T^{-1/2}\|j_L\|_L$.
+The two cell sizes are comparable by shape regularity in dimensions $n\ge2$
+and by grading in one dimension, where the test is the ordinary
+hat function times the jump. Elementwise integration by parts in
+$\langle g+Ae,\psi_L\rangle$ consequently gives
+\[
+ h_T^{1/2}\|j_L\|_L\lesssim \|g\|_{H^{-1}(\omega_L)}
+       +\|\nabla e\|_{\omega_L}
+       +\sum_{T'\subset\omega_L}h_{T'}\|R_{T'}\|_{T'} .
+\]
+The Riesz representative $G\in V$ of $g$ satisfies
+$\|g\|_{H^{-1}(\omega)}\le\|\nabla G\|_\omega$.
+Bounded overlap and integration in time now bound
+\eqref{gen:sp-broken-res} by
+$C(\|u-b_i\|_{X_{I_i}}^2+
+ \sum_{T\in M_i}h_T^2\|(1-\pi_T^p)f\|_{I_i\times T}^2)$.
+Since $\|w-b_i\|_{X_{I_i}}\lesssim A_i$, reliability on $F$,
+\eqref{gen:sp-a}, summation and the Galerkin comparison \eqref{proof:galerkin-transfer} for the
+trial $v$ prove \eqref{gen:sp-up}.
+\end{proof}

@@ -1,0 +1,221 @@
+\subsection{Comparison of the priced search with arbitrary meshes}
+\label{gen:price-section}
+Fix a competitor $Q\in\mathbb Q(\QQ_0)$ and write
+$\mathcal C=\mathcal I_Q\wedge\mathcal I_F$ for the largest
+common coarsening of its temporal partition with the fine partition.
+It is obtained by intersecting their internal node sets.
+\begin{lemma}[Restriction to the fine time forest]\label{gen:time-meet}
+For every admissible competitor $Q$, the partition
+$\mathcal C=\mathcal I_Q\wedge\mathcal I_F$ has the original forward
+grading, consists of nodes from the temporal forest of $F$, and satisfies
+\begin{equation}\label{gen:meet-score}
+       T_F(\mathcal C)\lesssim \eta(Q)^2+\eta(F)^2 .
+\end{equation}
+On each $I\in\mathcal C$, take the overlay of $G_I$ and all spatial
+meshes of the slabs of $Q$ contained in $I$, followed in dimension
+one by graded completion. Denote the resulting mesh by $S_I$. Then
+\[
+ \sum_{I\in\mathcal C}\#S_I\lesssim\#Q,\qquad
+ \sum_{I\in\mathcal C}E_I(S_I)\lesssim\eta(Q)^2+\eta(F)^2 .
+\]
+\end{lemma}
+\begin{proof}
+Each leaf of the common coarsening is a leaf of at least one of the
+two forests. Its $L_F$ contribution is thus bounded after summation
+by the two original sums. The same holds for the initial $K_F$
+contribution. Consider adjacent cells $L,R$ of $\mathcal C$.
+Let $Y\in\{F,Q\}$ supply the leaf $R$ and let $L'$ be its preceding
+leaf. Then $L'\subseteq L$ and
+$|R|\le\Const{grad}|L'|\le\Const{grad}|L|$, proving forward grading.
+With $t=\sup L$ and $b_I=\Pi_I^ku_F$, polynomial reproduction and
+endpoint evaluation on $L'$ give
+\[
+ |L'|\|b_{L'}(t)-b_L(t)\|_V^2
+  \lesssim\|u_F-b_L\|_{L^2(L';V)}^2
+  \le \|(1-\Pi_L^{k-1})\nabla u_F\|_{L\times\Omega}^2.
+\]
+Moreover $\min(|L|,|R|)\le
+\max(1,\Const{grad})\min(|L'|,|R|)$. Inserting $b_{L'}(t)$
+therefore proves $K_F(L,R)\lesssim L_F(L)+K_F(L',R)$.
+Each left leaf and each interface occurs at most once in this
+argument. Lemma~\ref{gen:temporal-score} on $F,Q$ proves
+\eqref{gen:meet-score}. A cell $I$ is a union of slabs $J$ of $Q$.
+For any such $J$ the shape regularity and uniform halving of volumes give
+$\#G_I\lesssim1+|I|^{-n/2}$. Reverse CFL bounds every spatial cell
+of $Q_J$ by diameter $C|J|^{1/2}$, and covering $\Omega$ gives
+$\#Q_J\gtrsim|J|^{-n/2}$. Hence $\#G_I\lesssim\#Q_J$.
+The overlay count and linear graded completion give the asserted
+cardinality. For the error, restrict the spatial comparison
+polynomials on $Q_J$ to the refinement $S_I$ for each $t\in J$ and
+integrate. This bounds $E_I(S_I)$ by $\sum_{J\subseteq I} E_J(Q_J)$,
+because $S_I$ refines $Q_J$. In \eqref{gen:sp-weight} use the
+gradient of $u_Q$ and the spatial polynomial $u_Q'-\Delta u_Q$ on
+each $J\times T$ of $Q$. We obtain
+\[
+ \sum_{I\in\mathcal C}E_I(S_I)
+ \le \|u_F-u_Q\|_{L^2(V)}^2+
+ \sum_{J\times T\in Q} h_T^2\|f-u_Q'+\Delta u_Q\|_{J\times T}^2
+ \lesssim (\eta(F)+\eta(Q))^2
+\]
+by reliability on the two meshes and \eqref{inst:space-ind}.
+\end{proof}
+
+For the comparison meshes $S_I$ in Lemma~\ref{gen:time-meet},
+Lemma~\ref{gen:finite-space} supplies reachable $S'_I\preceq H_I$
+such that
+\begin{equation}\label{gen:price-comparison-trees}
+ \sum_{I\in\mathcal C}W(S'_I)\lesssim\#Q,\qquad
+ \sum_{I\in\mathcal C}\widehat E_I(S'_I)
+                         \lesssim\eta(Q)^2+\eta(F)^2 .
+\end{equation}
+
+\begin{lemma}[Spatial comparison at a fixed price]\label{proof:price-bfv}
+On one finite spatial forest let $E(G)$ denote the sum of the
+nonnegative leaf errors \eqref{gen:finite-weight} and let $W(G)$ be
+the root count plus the number of executed patches. Run the search
+without a cap to the first prefix $G$ with maximum priority at most
+$\beta$. For every comparison forest $S$ in the same finite forest,
+\begin{equation}\label{gen:price-bfv}
+ \beta(W(G)-W(S))\le E(S),\qquad
+ E(G)+\beta W(G)\le(2+\Lambda)(E(S)+\beta W(S)).
+\end{equation}
+\end{lemma}
+\begin{proof}
+List the marks $v_j$ and executed patches $s_j$ before the stopping
+prefix, counting repeated marks of the same leaf separately.
+All marked priorities exceed $\beta$. Every patch is executed just
+once. By necessity a patch lying outside $S$ can be charged to a
+mark lying on or below a unique leaf $B$ of $S$. The number of
+all such marks below $B$, including $B$, is at most $e(B)/\beta$,
+where $e$ is the local error used in the search. To see this,
+start a random path at $B$ in the realized tree. At each positive
+internal node $z$ go to its child $a$ with probability $e(a)/e(z)$,
+and stop with the remaining probability, which is nonnegative by
+subadditivity. The probability of visiting a descendant $z$ is
+$e(z)/e(B)$. At the last visited marking event on such a path, the
+marked leaf has inherited all the previous charges $1/e(v_j)$ on
+the path. Its penalty after the event is exactly its inverse
+priority before that mark and hence is less than $1/\beta$.
+Thus the expected sum of charges on the path is at most $1/\beta$.
+Linearity of expectation proves the claim. A leaf $B$ absent from the
+realized tree has no marked descendants, and zero-error subtrees
+receive no marks. Since the root price is common and the shared
+patches cancel, this proves the first inequality.
+
+At stopping let $t$ be the maximum priority. For a positive-error
+terminal leaf $a$, its penalty is the sum of $1/e(v_j)$ over marks
+on the ancestry of $a$. Multiplying its inverse priority by $e(a)$
+and summing over leaves, subadditivity bounds the sum of contributions
+from any one mark by one. Thus
+$E(G)\le t(\#\mathcal L(G)+W(G)-W_0)\le(1+\Lambda)\beta W(G)$,
+where $W_0$ is the number of roots and $\mathcal L(G)$ is the leaf
+set. When $t=0$ all leaf errors vanish. Combining the two bounds
+gives \eqref{gen:price-bfv}. Positive marks are internal in $H_I$,
+so necessity and finiteness imply termination of the uncapped search.
+\end{proof}
+
+For any graded path of fine time nodes, let $U$ be its realization with
+the uncapped stopping prefixes. Lemmas~\ref{gen:temporal-score},
+\ref{gen:sp-transfer} and~\ref{gen:finite-space} applied in succession
+give a fixed $D\ge1$ with
+\begin{equation}\label{gen:price-real}
+ \eta(U)\le D(\Phi_\beta^{1/2}+\eta(F)),\qquad
+ \#U\le3\Lambda\sum_I W_I\le3\Lambda\Phi_\beta/\beta .
+\end{equation}
+Indeed the first lemma supplies the continuous temporal polynomial,
+the second transfers it to the actual Galerkin estimator, and the
+third controls the dropped weights by the fine estimator. The size
+bound follows from \eqref{gen:sp-overlay-cost}. On the comparison
+path $\mathcal C$, \eqref{gen:meet-score},
+\eqref{gen:price-comparison-trees} and \eqref{gen:price-bfv}
+give a fixed $A\ge1$ such that
+\begin{equation}\label{gen:price-best}
+ \Phi_\beta(\mathcal C)\le A(\eta(Q)^2+\eta(F)^2+\beta\#Q).
+\end{equation}
+The estimates remain valid for any path retained by a capped search,
+since every retained interval has its full stopping prefix.
+
+\subsection{Proof of instance optimality}
+\begin{proof}[Proof of Theorem~\ref{gen:instance}]
+Choose $K\ge1$ with $A(2/K^2+1/K)\le1/(4D^2)$ and $D/K\le1/2$.
+Take $\lambda\le\mu/K$. At a positive estimator level set
+$\tau=\mu\eta_\ell$. Lemma~\ref{inst:reduction} gives $F$ with
+$\eta(F)\le\tau/K$ in at most $L_\lambda$ nested steps.
+At budget $B$ consider any mesh $Q$ with
+$\#Q\le B/K$ and $\eta(Q)\le\tau/K$. By \eqref{gen:price-best}
+and $\beta=\tau^2/B$ its comparison path has score at most
+$A\tau^2(2/K^2+1/K)\le\tau^2/(4D^2)$. Every interval on this
+path passes the cap, since $\beta W_I\le\Phi_\beta\le\tau^2$.
+The minimum retained score meets the same bound. Its realizing mesh
+therefore satisfies $\eta(U)\le D(\tau/(2D)+\tau/K)\le\tau$ by
+\eqref{gen:price-real}. The algorithm accepts by the first doubled
+budget at least $K\#F$, on taking $Q=F$. Contraction follows from
+the measured acceptance condition.
+
+Every mesh submitted to a solve has $\#U\le 3\Lambda B$ by
+\eqref{gen:price-real} and the score test. Choose
+$C>\max\{6\Lambda K,K,1\}$. On $\QQ_0$ and at a first-budget
+acceptance the comparison class for \eqref{gen:instance-eq} is empty
+because every admissible refinement has at least $\#\QQ_0$ prisms.
+Otherwise let $B$ be the accepting budget. For each $Q$ with
+$\#Q\le\#U/C$ we have $\#Q\le B/(2K)$. Failure at $B/2$ and the
+preceding implication force $\eta(Q)>\tau/K$. Consequently
+$\eta(U)\le\tau\le C\eta(Q)$. Taking the infimum proves
+\eqref{gen:instance-eq}, including a last mesh with zero estimator.
+\end{proof}
+
+\subsection{Cost of a phase}
+Let $N=\#F$ and let one tree operation or fixed-degree polynomial
+operation have unit cost. Lemma~\ref{gen:finite-work} prepares the
+local and pair contributions in $O(N\log^2(2+N))$ operations with
+$O(N)$ calls for fine-slab weights and $O(N)$ evaluations of $d(I)$.
+There are $O(1+\log(2+N))$ budgets, since the last budget is at most
+$2K N$. At each budget the temporal graph has $O(N)$ nodes and
+$O(N\log(2+N))$ edges. Processing its nodes in increasing order of
+their right endpoints computes the path minimum and its predecessors
+in $O(N\log(2+N))$ operations.
+
+For each interval keep its tree, penalties and priority queue from
+one budget to the next. The cap increases, the price decreases and
+the choices on ties are fixed. The executed patches form one growing
+prefix, even if the previous budget suspended the search. Thus the
+total number of roots initialized and patches performed is at most
+$C\sum_I\#H_I\lesssim N\log(2+N)$. For completeness, store at each
+blocked leaf one pointer to a coarser blocking neighbor, with a fixed
+tie rule. A leaf with an executable patch has no outgoing pointer.
+Generations strictly decrease along the pointers. Keep an incidence
+table on refinement edges, or on endpoints in one dimension. A patch
+changes only a bounded number of incidences since it has bounded
+cardinality, and each edge is incident to a bounded number of
+simplices by shape regularity. Only leaves querying these affected
+incidences can need new pointers. Cutting obsolete links and then
+inserting their replacements in a dynamic tree gives logarithmic
+amortized cost for the updates and for finding the executable patch
+at the root of the marked leaf's chain~\cite{inst:ST}. Only the mark,
+the subdivided leaves and their children need priority updates.
+Thus all spatial searches together cost $O(N\log^2(2+N))$.
+
+Every path passing the score test produces at most $3\Lambda B$
+prisms. The sum of the sizes of all meshes submitted to coarsening
+solves is therefore $O(N)$ by summation over doubled budgets.
+Recovering the paths and forming their spatial overlays fits the
+same combinatorial work bound. The nested loop takes at most
+$L_\lambda$ solves on meshes of at most $N$ prisms. If solution,
+estimation, marking and refinement at size $n$ together cost
+$O(n\log^q(2+n))$, and all additional data queries of the phase cost
+$O(N\log^r(2+N))$, then the complete phase costs
+$O(N\log^{\max\{2,q,r\}}(2+N))$. For general prescribed data this
+last hypothesis includes evaluation of temporal $H^{-1}(\Omega)$
+oscillations and integrated local spatial projection errors.
+
+If each nested refinement increases the previous size by at most
+a fixed factor, $N=\#F_j$ may be replaced by the accepted prism
+count $N_{j+1}=\#\QQ_{j+1}$ in the preceding bounds. Indeed,
+$\#F_j\le C_0N_j$ by the uniform iteration bound, and the acceptance
+budget estimate then gives $N_{j+1}\le G N_j$ for a fixed $G\ge1$.
+Choose $L$ such that $C\mu^L<1$ in \eqref{gen:instance-eq}. From a
+positive level $j$ there is $1\le t\le L$ with
+$\eta_{j+t}<\eta_j/C$, including the case that the first zero
+estimator is attained earlier. By \eqref{gen:instance-eq} at level
+$j$, $N_{j+t}>N_j/C$, while $N_{j+t}\le G^{t-1}N_{j+1}$.
+Thus $\#F_j\lesssim N_{j+1}$, as asserted.

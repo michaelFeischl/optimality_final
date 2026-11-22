@@ -1,0 +1,41 @@
+\begin{lemma}[Reduction by nested refinement]\label{inst:reduction}
+Under the hypotheses of Theorem~\ref{gen:instance}, let the nested loop
+in Algorithm~\ref{inst:algorithm} start at any admissible mesh
+$\QQ_j$ with estimator $\eta_j>0$. For $0<\lambda<1$, it reaches
+$\eta_{j+i}\le\lambda\eta_j$ for some $1\le i\le L_\lambda$.
+The integer $L_\lambda$ depends only on $\lambda$, the marking
+fraction and the uniform constants of the Radau estimates.
+\end{lemma}
+\begin{proof}
+Write $E_i=\eta_i^2$ and $D_i=\norm{u_{i+1}-u_i}{\X}$.
+Apply the stability and reduction estimates of
+Theorems~\ref{radau:thm:temporal_stability_reduction}
+and~\ref{radau:thm:spatial_stability_reduction}
+separately to the descendants of marked and unmarked
+spatial cells, and to subdivided and common temporal intervals.
+The reduced spatial and temporal groups have factors
+$2^{-1/(2n)}$ and $m^{-1}$, respectively, where $n=\dim\Omega$.
+The remaining groups have factor one. Each perturbation is bounded
+by a uniform constant times $D_i$. Since the subdivided intervals
+contain $\mathcal M_t$, Young's inequality and \eqref{inst:bulk} give
+\begin{equation}\label{inst:recurrence}
+ E_{i+1}\le aE_i+B D_i^2,\qquad
+ a=(1+\delta)\big[1-\theta(1-\max\{2^{-1/n},m^{-2}\})\big]<1,
+\end{equation}
+with $\delta>0$ sufficiently small and a mesh-independent $B>0$.
+On the $L$ nested transitions starting at $j$,
+Theorem~\ref{radau:thm:general_quasi_orthogonality} bounds
+$\sum_{i=j}^{j+L-1}D_i^2\le C_{\rm qo}(L-1)E_j$ with
+$C_{\rm qo}(L-1)/L\to0$. Its proof uses a common lifting supported
+on the first initial slab, so the resolved-trace hypothesis here
+suffices. Summing \eqref{inst:recurrence} yields
+\[
+ (1-a)\sum_{i=1}^L E_{j+i}+aE_{j+L}
+       \le [a+B C_{\rm qo}(L-1)]E_j .
+\]
+Choose $L_\lambda$ so that the right-hand coefficient divided by
+$(1-a)L_\lambda$ is at most $\lambda^2$ for $L=L_\lambda$.
+At least one estimator in this window meets the target. After a
+coarsening, the same argument applies from the newly computed
+Galerkin solution on its own nested refinement sequence.
+\end{proof}

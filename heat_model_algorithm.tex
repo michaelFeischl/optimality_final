@@ -1,0 +1,268 @@
+\section{Model Problem and Algorithm}\label{inst:section}
+
+\subsection{Heat equation and admissible meshes}
+Let $\Omega\subset\R^n$ be a bounded polyhedral Lipschitz domain,
+$\tend>0$, $H=L^2(\Omega)$ and $V=H^1_0(\Omega)$ with
+$\|v\|_V=\|\nabla v\|_{L^2(\Omega)}$. We consider
+\begin{equation}\label{model:heat}
+ \partial_tu-\Delta u=f\quad\text{in }(0,\tend)\times\Omega,
+ \qquad u=0\quad\text{on }(0,\tend)\times\partial\Omega,
+ \qquad u(0)=u_0 .
+\end{equation}
+We suppress the time interval in Bochner space notation. The weak
+solution $u\in\X=H^1(V^*)\cap L^2(V)$ has initial trace $u_0\in H$
+and satisfies
+$\langle\partial_tu,v\rangle+(\nabla u,\nabla v)=(f,v)$ for all
+$v\in V$ at almost every time. We use
+$\|u\|_{\X}^2=\|\partial_tu\|_{L^2(V^*)}^2+
+\|u\|_{L^2(V)}^2+\|u(0)\|_H^2$.
+
+Fix polynomial degrees $p\ge1$, $k\ge2$ and set $m=\max\{2,6-k\}$.
+The initial mesh $\QQ_0$ consists of a partition $\I_0$ of $(0,\tend]$
+and one spatial triangulation per time interval. All its spatial
+triangulations belong to a common tagged bisection forest. In one
+dimension the forest is obtained by midpoint bisection of a uniform
+partition of an interval. In the plane we use conforming newest-vertex
+bisection (NVB) with the matching initial labeling
+of~\cite{inst:Stevenson,inst:BFV}. In higher dimensions we require
+each uniform bisection generation of the tagged forest to be
+conforming and the elements in each vertex star to be connected
+through faces containing that vertex. We assume uniform shape
+regularity. Each temporal subdivision replaces one interval by $m$
+equal children. The children inherit the parent's spatial mesh,
+which may be refined independently on each child.
+
+For a time partition $\I_\QQ$ and conforming spatial meshes $\T_I$,
+write
+\[
+ \QQ=\{I\times T:I\in\I_\QQ,\ T\in\T_I\},\qquad
+ \#\QQ=\sum_{I\in\I_\QQ}\#\T_I .
+\]
+At the right endpoint of $I$, set $\T_I^+=\T_I\LCC\T_{I^+}$,
+where $I^+$ is the successor and $\LCC$ denotes largest common
+coarsening. On the last slab put $\T_I^+=\T_I$. We write
+$M\vee M'$ for the least common refinement of two spatial meshes.
+For fixed $\Const{grad}\ge1$ and $\Const{rCFL}>0$ require
+\begin{equation}\label{model:admissible}
+  |I^+|\le\Const{grad}|I|\quad(I^+\text{ exists}),\qquad
+  \max_{T\in\T_I^+}\operatorname{diam}(T)^2\le\Const{rCFL}|I|
+       \quad(I\in\I_\QQ).
+\end{equation}
+The initial mesh satisfies these inequalities. Write $\mathbb Q(\QQ_0)$
+for its admissible refinements by the stated subdivisions with
+conforming spatial meshes and \eqref{model:admissible}. Interval
+meshes used for comparison in one spatial dimension may be ungraded.
+We measure the best attainable estimator at a prism budget $N$ by
+\begin{equation}\label{inst:best}
+ \sigma(N)=\inf\{\eta(\QQ):\QQ\in\mathbb Q(\QQ_0),\ \#\QQ\le N\},
+ \qquad \inf\varnothing=+\infty .
+\end{equation}
+
+\subsection{Radau solution and error estimators}
+Let $S(M)=\SS p_0(M)=V\cap\{v:v|_T\in\PP p(T),\ T\in M\}$ and
+let $P_M$ be the spatial $L^2$ projection onto $S(M)$. With
+$h_M|_T=|T|^{1/n}$ we assume the uniform estimates
+\begin{equation}\label{model:projectors}
+ \|h_M^{-1}P_Mv\|_H\le C_{\rm stb}\|h_M^{-1}v\|_H\quad(v\in H),
+ \qquad \|P_Mv\|_V\le C_{\rm stb}\|v\|_V\quad(v\in V)
+\end{equation}
+on the spatial meshes under consideration.
+Assume $f\in L^2(H)$ and $f|_I\in H^1(I;V^*)$ for every
+$I\in\I_0$. The optimality theorem assumes $u_0\in S(\T_{I_1^0})$,
+where $I_1^0$ is the first initial slab.
+
+On $I=(a,b]$ let $r_1<\cdots<r_k=b$ denote the right Radau nodes,
+$R_I$ their degree-$(k-1)$ interpolation operator, and $\Pi_I^j$
+the temporal $L^2$ projection onto $\PP j(I)$. The discrete solution
+$u_\QQ$ is continuous in time, satisfies
+$u_\QQ|_I\in\PP k(I;S(\T_I))$ and takes the value
+$P_{\T_{I_1}}u_0$ at zero, with $I_1$ the first slab of $\QQ$.
+Its value at $b$ belongs to $S(\T_I^+)$. On each slab solve
+\[
+ (\partial_tu_\QQ(r_i),v)_H+(\nabla u_\QQ(r_i),\nabla v)
+       =((\Pi_I^k f)(r_i),v)_H
+ \quad\begin{cases}
+    v\in S(\T_I),&1\le i<k,\\
+    v\in S(\T_I^+),&i=k .
+ \end{cases}
+\]
+The right endpoint value supplies the incoming value on the next slab.
+
+Write $\|\cdot\|_D=\|\cdot\|_{L^2(D)}$. Let $E_I$ be the
+$L^2(I)$ projection onto the orthogonal complement of
+$\{q\in\PP k(I):q(b)=0\}$. For $Q=I\times T$, let $T^+\in\T_I^+$
+contain $T$ and put $h=|T|^{1/n}$, $H_Q=|T^+|^{1/n}$.
+Set $r=f-\partial_tu_\QQ+\Delta u_\QQ$ elementwise, and on an
+interior face $L$ set $j_L=[\nabla u_\QQ]\cdot\nu_L$, with either
+choice of the unit normal. Define the indicators by
+\begin{align}
+ d(I)&=|I|^2\|(1-\Pi_I^{k-2})\partial_t f\|_{L^2(I;V^*)}^2,
+ \nonumber\\
+ \eta_t(I)^2&=\|(1-R_I)\nabla u_\QQ\|_{I\times\Omega}^2+d(I),
+ \label{inst:time-ind}\\
+ \eta_x(Q)^2&=h^2\|r\|_Q^2+(H_Q^2-h^2)\|E_Ir\|_Q^2
+ \nonumber\\
+ &\quad+\sum_{L\subset\partial T\cap\Omega}
+  \big(h\|j_L\|_{I\times L}^2+(H_Q-h)\|E_Ij_L\|_{I\times L}^2\big).
+ \label{inst:space-ind}
+\end{align}
+The sum runs over interior faces of $T$. The global estimator is
+$\eta(\QQ)^2=\sum_{I\in\I_\QQ}\eta_t(I)^2+
+\sum_{Q\in\QQ}\eta_x(Q)^2$. For implementation one may use
+$\|E_I g\|_I^2=\|(1-\Pi_I^k)g\|_I^2+
+|I|\,|(\Pi_I^k g)(b)|^2/(k+1)^2$.
+
+\subsection{Nested refinement}
+Given $\QQ$ and $0<\theta\le1$, pool the temporal and spatial
+squared indicators. Mark in decreasing order until the selected
+intervals $\mathcal M_t$ and prisms $\mathcal M_x$ satisfy
+\begin{equation}\label{inst:bulk}
+ \sum_{I\in\mathcal M_t}\eta_t(I)^2+
+ \sum_{Q\in\mathcal M_x}\eta_x(Q)^2\ge\theta\eta(\QQ)^2 .
+\end{equation}
+Any choice satisfying this bulk criterion is sufficient.
+The following refinement realizes the required strict reductions.
+\begin{enumerate}
+\item Whenever $I\in\mathcal M_t$ has an unmarked successor with
+$m|I^+|>\Const{grad}|I|$, add that successor to $\mathcal M_t$ and
+repeat to closure. Plan one $m$-section on each marked interval.
+\item For each marked $I\times T$, bisect $T$ on $I$. Also bisect
+its old reduced element $T^+$ wherever it is a leaf on $I$ or
+$I^+$. Use conforming bisection closure for all these requests.
+On the last slab only $I$ is involved.
+\item Carry the resulting spatial meshes onto the proposed time
+children. Enforce the second inequality of \eqref{model:admissible}.
+For example, let $G(s)$ be the first conforming uniform spatial
+generation with maximal squared diameter at most $\Const{rCFL}s$. Overlay
+the mesh of each proposed slab $J$ with $G(|J|)$ and with
+$G(|J^-|)$ if it has a predecessor $J^-$. Both sides of each
+interface then contain the left slab's required floor. If spatial
+closure precedes temporal subdivision, give the parent the finest
+of the floors requested on its children before subdividing it.
+\end{enumerate}
+On every descendant of a marked prism, both its spatial cell and
+its reduced endpoint cell are strict descendants of $T$ and $T^+$,
+respectively, on their region. These two strict refinements enter
+the reduction estimate. Refining a time slab alone leaves its
+inherited spatial elements available for later spatial refinement.
+
+\subsection{Conforming Binev coarsening}
+Let $F$ be the mesh at the end of one nested refinement phase,
+and let $u_F$ denote its Radau solution. The candidate time
+intervals are all nodes of its finite $m$-section forest, including
+the initial intervals. Fix a conforming uniform spatial generation
+$G_*$ that refines the spatial meshes of all initial slabs. For each
+candidate $I$ let $G_I$ be the first uniform refinement of $G_*$
+with maximal squared diameter at most
+$\Const{rCFL}|I|/\Const{grad}$. Use conforming uniform generations
+at bounded generation gaps throughout. The leaves of $G_I$ are
+the roots for the following spatial search.
+
+For $T$ in the spatial forest let $D_T$ and $\pi_T^p$ denote the
+$L^2(T)$-orthogonal projectors onto $\nabla\PP p(T)$ and $\PP p(T)$,
+respectively, acting pointwise in time. For any time node $I$ put
+\begin{equation}\label{gen:sp-weight}
+ e_I(T)=\|(1-D_T)\nabla u_F\|_{I\times T}^2
+       +|T|^{2/n}\|(1-\pi_T^p)f\|_{I\times T}^2,
+ \qquad E_I(M)=\sum_{T\in M}e_I(T).
+\end{equation}
+If $F_J$ is the spatial mesh on a fine time leaf $J$, the squared
+local errors and leaf sums used by the search are
+\begin{equation}\label{gen:finite-weight}
+ \widehat e_I(T)=\!
+ \sum_{\substack{J\in\I_F,\ J\subseteq I\\
+                   T\text{ internal in the spatial tree of }F_J}}
+ e_J(T),\qquad
+ \widehat E_I(M)=\sum_{T\in M}\widehat e_I(T).
+\end{equation}
+Here $T$ is internal when it has been bisected in forming $F_J$.
+An empty sum has value zero.
+
+For a budget $B$ and price $\beta>0$, discard $I$ immediately if
+$\#G_I>B$. Otherwise start its local tree at $G_I$ with cost
+$W=\#G_I$ and penalty $\nu(T)=0$ on its leaves.
+For a leaf $T$ use the modified priority
+\begin{equation}\label{inst:priority}
+ p(T)=\big(\nu(T)+1/\widehat e_I(T)\big)^{-1}
+ \quad\text{if }\widehat e_I(T)>0,\qquad p(T)=0\quad\text{otherwise}.
+\end{equation}
+While $\max p>\beta$, mark a maximizing leaf $T$, increase its
+penalty by $1/\widehat e_I(T)$, and split \emph{one executable
+necessary patch} for this mark. This is a set of current leaves
+whose simultaneous bisection is conforming and whose bisection
+is required in every conforming refinement in which $T$ is internal.
+In the plane use the necessary-patch algorithm of~\cite[Algorithm~1,
+Example~2]{inst:BFV}. In one dimension maintain neighboring lengths
+within a factor of two, following a coarser blocking neighbor until
+a singleton can be bisected. In higher dimensions follow a coarser
+blocking simplex incident to the chosen refinement edge until a
+matched edge star can be bisected. Each new child inherits its
+parent's updated penalty. If the marked leaf survives, retain its
+increased penalty. Other penalties are unchanged. Increase $W$ by
+one per executed patch. Discard the time node if the next required
+patch would give $W>B$. On every retained node store
+the stopping mesh $M_I$, its cost $W_I$ and its leaf sum. Fix an
+order for ties. Searches can resume from their existing prefixes
+when the budget is doubled and the price decreases.
+
+For a time node put $b_I=\Pi_I^k u_F$. Define the local and
+interface contributions, with $t=\sup I=\inf J$, by
+\begin{align}
+ L_F(I)&=\|(1-\Pi_I^{k-1})\nabla u_F\|_{I\times\Omega}^2+d(I),
+ \nonumber\\
+ K_F(I,J)&=\min(|I|,|J|)\|b_I(t)-b_J(t)\|_V^2,
+ \nonumber\\
+ K_F(0,I)&=|I|\|u_0-b_I(0)\|_V^2\quad(\inf I=0).
+ \label{gen:practical-weights}
+\end{align}
+For a tiling $\mathcal I=(I_1,\ldots,I_r)$ of $(0,\tend]$ by
+retained time nodes in consecutive order with
+$|I_{i+1}|\le\Const{grad}|I_i|$, minimize
+\begin{align}
+ T_F(\mathcal I)&=K_F(0,I_1)+\sum_{i=1}^r L_F(I_i)
+                    +\sum_{i=1}^{r-1}K_F(I_i,I_{i+1}),\nonumber\\
+ \Phi_\beta(\mathcal I)&=T_F(\mathcal I)
+          +\sum_{i=1}^r\big(\widehat E_{I_i}(M_{I_i})+\beta W_{I_i}\big).
+ \label{gen:price-path}
+\end{align}
+Use value $+\infty$ if there is no tiling. The minimum is a
+shortest path in the graph with one vertex per retained interval
+and one directed edge per admissible successor. On a minimizing
+path write $M_i=M_{I_i}$ and set $M_0=M_1$, $M_{r+1}=M_r$.
+The candidate mesh is
+\begin{equation}\label{gen:sp-overlay}
+ U_i=M_{i-1}\vee M_i\vee M_{i+1},\qquad
+ U=\{I_i\times T:1\le i\le r,\ T\in U_i\}.
+\end{equation}
+
+\begin{algorithm}[ht]
+\caption{Adaptive Radau method with conforming Binev coarsening}
+\label{inst:algorithm}
+\begin{algorithmic}[1]
+\Require Admissible $\QQ_0$, bulk parameter $0<\theta\le1$ and
+reduction factors $0<\lambda<\mu<1$.
+\State Solve on $\QQ_0$ and compute $\eta_0=\eta(\QQ_0)$.
+\For{$\ell=0,1,\dots$ while $\eta_\ell>0$}
+ \State Set $F=\QQ_\ell$. While $\eta(F)>\lambda\eta_\ell$,
+ mark by \eqref{inst:bulk}, apply nested refinement, solve and
+ recompute $\eta(F)$.
+ \State Set $\tau=\mu\eta_\ell$ and $B=\#\QQ_0$. Form the time
+ forest and local weights from this $F$.
+ \Repeat
+  \State Set $\beta=\tau^2/B$. Grow the conforming Binev trees
+  for this price and cap $B$. Minimize \eqref{gen:price-path}.
+  \State If the minimum is at most $\tau^2$, form
+  $U$ by \eqref{gen:sp-overlay}, solve and compute $\eta(U)$.
+  \State If such a mesh satisfies $\eta(U)\le\tau$, accept
+  $\QQ_{\ell+1}=U$ and set $\eta_{\ell+1}=\eta(U)$.
+  Otherwise double $B$.
+ \Until{a mesh has been accepted}
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+The reference implementation of Algorithm~\ref{inst:algorithm} is
+\path{implementation/optimal.py}. Its entry point
+\texttt{optimal} yields the initial mesh and each accepted mesh.
+It compares squared estimators with $\lambda^2\eta_\ell^2$ and
+$\mu^2\eta_\ell^2$. The spatial geometry, the Radau solve, and the
+evaluation of the local integrals are supplied by the discretization.

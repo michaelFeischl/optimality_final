@@ -1,0 +1,109 @@
+\subsection{Finite search forests and arbitrary competitors}
+\label{gen:finite-section}
+At each node $I$ of the fine time forest, let $H_I$ denote the
+overlay of $G_I$ and the spatial meshes $F_J$ of all fine slabs
+$J\subseteq I$. In one dimension complete each $F_J$ to a graded
+mesh before taking the overlay. For graded intervals the overlay
+preserves grading. Indeed the mesh supplying the smaller of two
+adjacent overlay cells has an opposite cell at most twice as large,
+and the latter contains the neighboring overlay cell. The weights
+in \eqref{gen:finite-weight} use the original $F_J$.
+\begin{lemma}\label{gen:finite-space}
+The weights \eqref{gen:finite-weight} are spatially subadditive.
+A conforming necessary-patch search starting at $G_I$ with these
+weights stays inside $H_I$. For every tiling $\mathcal I$ selected
+from the fine time tree and all spatial cores $M_i\succeq G_{I_i}$,
+\begin{equation}\label{gen:dropped}
+ 0\le\sum_i\big(E_{I_i}(M_i)-\widehat E_{I_i}(M_i)\big)
+ \le\eta_x(F)^2 .
+\end{equation}
+Moreover, for every conforming graded core $S\succeq G_I$ there is
+a reachable $S'\preceq H_I$ with $\#S'\le\#S$ and
+$\widehat E_I(S')=\widehat E_I(S)$.
+In dimensions $n\ge2$ only spatial conformity is required of $S$.
+\end{lemma}
+\begin{proof}
+For each $J$, the children contributing in \eqref{gen:finite-weight}
+have a contributing parent. Restriction of its polynomial competitors
+gives subadditivity after summation over $J$. A positive marked cell
+is internal in some $F_J$ and hence internal in $H_I$. Every chosen
+necessary patch for this cell is internal in the conforming tree $H_I$,
+by the necessity property in Section~\ref{inst:space-root}. Induction proves the claimed restriction.
+
+If $T$ does not contribute to the sum for $J$, it is contained in a
+single $D\in F_J$. The gradient approximation is then exact for
+almost every $t\in J$. The spatial polynomial $u_F'-\Delta u_F$ on
+$J\times D$ bounds the remaining error on $J\times T$ by
+$h_D^2\|f-u_F'+\Delta u_F\|_{J\times T}^2$. These omitted sets
+inside each $J\times D$ are disjoint. Summing proves \eqref{gen:dropped}.
+Take $S'=S\LCC H_I$. In one dimension the common coarsening is
+graded as well. On either side of any interface of the common
+coarsening each length is the maximum of the two operand lengths,
+which satisfy the same adjacent size inequalities at that interface.
+In dimensions $n\ge2$ the common coarsening of conforming NVB meshes is
+conforming by Section~\ref{inst:space-root}. Every leaf inherited from $H_I$ has zero weight, as do
+all its descendants. Hence passing from $S$ to $S'$ preserves the
+sum and decreases the count. Both meshes refine $G_I$.
+If a target internal node is a current leaf, its necessary-patch chain
+ends in an executable patch internal to the target, as in
+Section~\ref{inst:space-root}. This proves reachability.
+\end{proof}
+
+\begin{lemma}[Size and assembly of the finite forests]\label{gen:finite-work}
+Put $N=\#F$ and let $D$ be the maximum temporal depth of $F$.
+Then $D\lesssim\log(2+N)$ and
+\[
+       \sum_{I\text{ in the time forest of }F}\#H_I
+                   \lesssim (1+D)N .
+\]
+All spatial weights in \eqref{gen:finite-weight} can be tabulated with
+$O(N)$ calls for fine-slab local weights $e_J(T)$ and
+$O((1+D)N)$ additions. Including spatial-tree construction and
+dictionary access costs at most an additional logarithmic factor in
+the unit-cost tree model. The slab and interface terms in
+\eqref{gen:practical-weights} can be prepared in
+$O(N\log^2(2+N))$ operations and one data oscillation evaluation per
+time node.
+\end{lemma}
+\begin{proof}
+Reverse CFL gives $\#F_J\gtrsim |J|^{-n/2}$ by the volume bound.
+Since $J$ is obtained by $m$-section of a fixed initial interval,
+this bounds its generation by $C\log(2+N)$. Uniform spatial floors
+satisfy $\#G_I\lesssim1+|I|^{-n/2}\lesssim\#F_J$ for every fine
+descendant $J$. Linear completion and the binary overlay count
+therefore give $\#H_I\lesssim\sum_{J\subseteq I}\#F_J$. Each $J$
+occurs at most $1+D$ times in this sum. On each fine slab tabulate
+$e_J(T)$ only at internal nodes of $F_J$. A local query includes
+the spatial projection error of $f$ integrated in time, hence also the
+time integrals of products of its spatial moment functions as required
+by \eqref{gen:sp-weight}. The number of these nodes is at most $\#F_J$. At a time parent merge the children's dictionaries of
+spatial weights, adding values having the same spatial node and
+supplying zero for absent entries. The total number of dictionary
+entries traversed is bounded by the displayed sum since temporal
+arity is fixed.
+
+For the temporal moments one may use the spatial overlay of the
+actual $F_J$ below each node $I$. This overlay contains the spaces
+of the corresponding child overlays. Store the moments through
+degree $k$ of the coefficients of $u_F$ in a local temporal
+polynomial basis and the integral of $\|u_F\|_V^2$. Subdivision,
+change of temporal basis and addition of moments from the children
+give the parent's moments. On the common spatial mesh these give
+$\Pi_I^{k-1}u_F$, $b_I$, their squared $L^2(I;V)$ norms and the
+endpoint polynomials by fixed-size temporal linear algebra.
+Store endpoint polynomials in the leaves of spatial trees with
+child pointers. Integrate their gradient products for an adjacent
+pair $(I,I')$ by a simultaneous descent from the common spatial roots.
+At an internal node of either operand visit its two children. If
+the other operand is already a leaf, pass its polynomial restricted
+to those children. When both are leaves integrate on the current
+simplex. Each visited node belongs to the binary overlay. For fixed
+degrees the restriction, integration and navigation cost a bounded
+number of arithmetic operations per visit. The work per pair is
+therefore $O(\#H_I+\#H_{I'})$, including trees of different depths.
+Each interval has at most $1+D$ neighbors at either end. Writing each
+result into its adjacency entry gives $O(N(1+D)^2)$ operations over
+all pairs. Tree construction and sparse moment lookup, even with
+logarithmic dictionary overhead, cost $O(N(1+D)\log(2+N))$.
+Evaluation of $d(I)$ is a separate source query.
+\end{proof}

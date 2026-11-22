@@ -1,0 +1,1275 @@
+\section{Stability and error estimates for the Radau method}
+\label{sec:radau-analysis}
+We establish here the analytic estimates used in the optimality proof.
+Throughout this section the meshes and projectors satisfy
+\eqref{model:admissible} and \eqref{model:projectors}. Constants may
+depend on the fixed polynomial degrees, shape regularity, projection
+stability, and admissibility parameters, but not on mesh sizes or the
+number of slabs, unless an additional dependence is stated explicitly.
+
+\subsection{Variational formulation and temporal interpolation}
+Write $\mathcal I=\mathcal I_\QQ$, $t_I=\sup I$, $t_{I-1}=\inf I$,
+$\Tred_I=\T_I^+$, and $\T_1=\T_{I_1}$ for the first slab mesh.
+Let $\TT$ denote the spatial refinement family and $\F(T)$ the faces
+of $T$, with $\F(\Omega)$ the interior faces. We abbreviate
+$\mathbb Q=\mathbb Q(\QQ_0)$ and denote the maximal forward slab
+ratio by $\Const{grad}(\mathcal I)\le\Const{grad}$.
+Set
+\begin{gather*}
+ \QQred=\{I\times T:I\in\mathcal I,\ T\in\Tred_I\},\qquad
+ \tau_\QQ|_{I\times T}=|I|,\\
+ h_\QQ|_{I\times T}=|T|^{1/n},\qquad
+ h_{\QQred}|_{I\times T}=|T^+|^{1/n}.
+\end{gather*}
+The weights agree with \eqref{inst:space-ind}; by shape regularity
+they are equivalent to element diameters. In particular,
+$h_\QQ\le h_{\QQred}$ and $h_{\QQred}^2\lesssim\tau_\QQ$.
+We also write $\Pi_\T^x=P_\T$ and
+$\PP q\SS p_0(\QQ)=\{v:v|_I\in\PP q(I;S(\T_I)),\ I\in\mathcal I\}$.
+The trial and test spaces are
+\begin{align}
+ \X(\QQ)&=\PP k\SS p_0(\QQ)\cap C([0,\tend];V),
+ &\X_0(\QQ)&=\{v\in\X(\QQ):v(0)=0\},\label{radau:eqn:trial_space}\\
+ D(\QQ)&=\{v\in\PP{k-1}\SS p_0(\QQ):
+                  v(t_I)\in S(\Tred_I)\},
+ &\Y(\QQ)&=S(\T_1)\times D(\QQ).\label{radau:eqn:D_space}
+\end{align}
+Continuity gives $v(t_I)\in S(\Tred_I)$ for $v\in\X(\QQ)$,
+since the intersection of two spatial spaces is the space on their
+largest common coarsening. Prescribing the initial value and the
+$k$ Radau values on each successive slab proves that
+$R_\mathcal I:\X_0(\QQ)\to D(\QQ)$ is a bijection.
+
+Let $A:V\to V^*$ be defined by
+$\langle Av,w\rangle=(\nabla v,\nabla w)_H$.
+Pairings without an indicated time interval are integrated over
+$(0,\tend)$. On $\Y=H\times L^2(V)$ use the product norm and set
+\[
+ b(z,(v_0,v))=\langle\partial_tz,v\rangle
+       +\langle Az,v\rangle+(z(0),v_0)_H.
+\]
+The weak problem is
+\begin{equation}\label{radau:eqn:WP}
+ b(u,(v_0,v))=\langle f,v\rangle+(u_0,v_0)_H
+                         \qquad((v_0,v)\in\Y).
+\end{equation}
+The map $z\mapsto(\partial_tz+Az,z(0))$ is an isomorphism from
+$\X$ onto $L^2(V^*)\times H$. Indeed, testing the evolution equation
+with $z$ bounds $\|z\|_{L^2(V)}$ by the load and initial value;
+$z'=f-Az$ then bounds the derivative. The reverse bound follows
+from the triangle inequality and $\|Az\|_{V^*}=\|z\|_V$.
+Existence follows by finite-dimensional Galerkin approximation and
+these uniform energy bounds.
+
+The positive Radau weights satisfy $\omega_{I,k}=|I|/k^2$ and
+\begin{equation}\label{radau:eqn:Radau_exact}
+ \int_I q(t)\,\d t=\sum_{j=1}^k\omega_{I,j}q(r_{I,j})
+                         \qquad(q\in\PP{2k-2}(I)).
+\end{equation}
+Here $r_{I,j}$ are the nodes denoted by $r_j$ in
+Section~\ref{inst:section}. Exact quadrature shows that the
+collocation equations there are equivalent to
+\begin{align}
+ b_\QQ(z,(v_0,v))&=\langle\partial_tz,v\rangle
+       +\langle A R_\mathcal I z,v\rangle+(z(0),v_0)_H,
+       \label{radau:eqn:discrete_bilinear}\\
+ b_\QQ(u_\QQ,(v_0,v))&=\langle R_\mathcal I\Pi_\mathcal I^k f,v\rangle
+       +(u_0,v_0)_H\qquad((v_0,v)\in\Y(\QQ)).\label{radau:eqn:DWP}
+\end{align}
+For temporal polynomial spaces, $\SS k(\mathcal I;V)$ denotes
+continuous piecewise polynomials of degree at most $k$.
+\begin{lemma}[Properties of $R_{\mathcal I}$]\label{radau:lem:properties of R_QQ}
+	For $v\in\SS k(\mathcal I;V)$, the operator $R_\II$ satisfies
+	\begin{align}
+		\norm{\nabla v}{L^2(L^2(\Omega))}
+		&\simeq
+		|I_1|^{1/2}\norm{\nabla v(0)}{L^2(\Omega)}
+		+\norm{\nabla R_{\mathcal I}v}{L^2(L^2(\Omega))},
+		\label{radau:eqn:Radau_norm_equivalence}\\
+		\dual{\partial_tv}{R_{\mathcal I}v}
+		&\geq
+		\frac12\norm{v(t_{\mathrm{end}})}{L^2(\Omega)}^2
+		-\frac12\norm{v(0)}{L^2(\Omega)}^2.
+		\label{radau:eqn:Radau_energy_inequality}
+	\end{align}
+	The equivalence constants in~\eqref{radau:eqn:Radau_norm_equivalence} depend only on
+	$k$ and $\Const{grad}(\II)$.
+\end{lemma}
+\begin{proof}
+    For $I \in \II$ let $q_I\in\PP k(I)$ be the polynomial whose zeros are the $k$ right-Radau nodes $r_{I,1},\ldots,r_{I,k}$ and $q_I(t_{I-1})=1$. Note that $\norm{q_I}{L^2(I)}^2 \simeq |I|$.
+	For $v\in\PP k(I;L^2(\Omega))$, the interpolation defect has the form
+	$v-R_Iv= (v(t_{I-1})-R_Iv(t_{I-1}))q_I$.
+	The right-Radau polynomial $q_I$ is orthogonal to $\PP{k-2}(I)$.
+	Since $\partial_tR_Iv\in\PP{k-2}(I;L^2(\Omega))$ and $q_I(t_I)=0$, integration by parts
+	gives
+	\begin{align*}
+		\int_I\dual[L^2(\Omega)]{\partial_tv}{v-R_Iv}\,\d t
+		&=
+		\norm{v(t_{I-1})-R_Iv(t_{I-1})}{L^2(\Omega)}^2\int_Iq_I'(t)q_I(t)\,\d t\\
+		&=-\frac12\norm{v(t_{I-1})-R_Iv(t_{I-1})}{L^2(\Omega)}^2\leq0.
+	\end{align*}
+	Consequently,
+	\begin{align*}
+		\int_I\dual[L^2(\Omega)]{\partial_tv}{R_Iv}\,\d t
+		\geq
+		\int_I\dual[L^2(\Omega)]{\partial_tv}{v}\,\d t
+		=
+		\frac12\norm{v(t_I)}{L^2(\Omega)}^2
+		-\frac12\norm{v(t_{I-1})}{L^2(\Omega)}^2.
+	\end{align*}
+	Summing over all intervals proves~\eqref{radau:eqn:Radau_energy_inequality}.
+	For~\eqref{radau:eqn:Radau_norm_equivalence} the characterization $v-R_Iv= (v(t_{I-1})-R_Iv(t_{I-1}))q_I$ gives
+	\begin{align*}
+		\norm{v-R_Iv}{L^2(I;V)}^2
+		\lesssim \big(
+		|I|\norm{v(t_{I-1})}{V}^2
+		+\norm{R_Iv}{L^2(I;V)}^2\big).
+	\end{align*}
+	For the first interval, the first term is bounded by
+	$|I_1|\|v(0)\|_V^2$.
+	For every later interval $I=I_j$ with $j>1$, the left endpoint is a right-Radau node of the previous
+	interval $I_{j-1}$; hence
+	\begin{align*}
+		|I_j|\norm{v(t_{I_j-1})}{V}^2
+		\leq
+		\frac{|I_j|}{|I_{j-1}|} |I_{j-1}|
+		\norm{R_{I_{j-1}}v(t_{I_{j-1}})}{V}^2 \lesssim C_k C_{\rm grad}(\II) \norm{R_{I_{j-1}}v}{L^2(I_{j-1};V)}^2.
+	\end{align*}
+	Summing over all intervals and $\norm{v}{L^2(V)} \leq \norm{v-R_\II v}{L^2(V)} + \norm{R_\II v}{L^2(V)}$ gives $"\lesssim"$ in \eqref{radau:eqn:Radau_norm_equivalence}. The other direction follows from norm-equivalence on finite dimensional spaces, the exactness of the Radau-quadrature and a scaling argument.
+\end{proof}
+\subsection{Inf-sup stability and a priori error analysis}%
+\label{radau:sec:Inf-sup stability and a priori error analysis}
+\subsubsection{Space-time quasi-interpolation and orthogonal projection}%
+\label{radau:sub:Space-time quasi-interpolation}
+We first establish a quasi-interpolation operator onto the test-space $\mathcal{D}(\QQ)$.
+
+\begin{lemma}[Discrete quasi-interpolation]\label{radau:lem:quasi-interpolation}
+There is a bounded operator $J_\QQ:L^2(V)\to D(\QQ)$ with
+$J_\QQ=J_\QQ\Pit$ and
+\[
+ \|h_{\QQred}^{-1}(\Pit-J_\QQ)v\|_{L^2(H)}
+       +\|J_\QQ v\|_{L^2(V)}\lesssim\|v\|_{L^2(V)}.
+\]
+\end{lemma}
+\begin{proof}
+On each spatial mesh choose a Scott--Zhang quasi-interpolant
+$J_\T:V\to S(\T)$ satisfying
+\begin{equation}\label{radau:eqn:spatial_J}
+ \|h_\T^{-1}(v-J_\T v)\|_H+\|J_\T v\|_V\lesssim\|v\|_V.
+\end{equation}
+Its nodal coefficients are local averages against polynomial dual
+basis functions on an incident simplex or face, with boundary
+coefficients fixed to zero. Scaling, polynomial reproduction, and
+the local Poincare and trace inequalities give this estimate after
+summing over the uniformly overlapping vertex patches. On an interval
+mesh one can instead integrate the elementwise $L^2$ projection of
+the derivative onto $\PP{p-1}$, starting at the exact left trace.
+The projection preserves the integral and hence the right trace;
+Poincare's inequality gives the same estimate independently of
+neighboring interval lengths.
+For $v\in\PP{k-1}(I;V)$ prescribe
+\[
+ (J_Iv)(r_{I,j})=J_{\T_I}v(r_{I,j})\quad(j<k),\qquad
+ (J_Iv)(t_I)=J_{\Tred_I}v(t_I).
+\]
+Exact Radau quadrature, \eqref{radau:eqn:spatial_J}, and
+$h_{\Tred_I}^{-1}\le h_{\T_I}^{-1}$ give the asserted estimate on
+$I$. Apply this construction to $\Pi_I^{k-1}v$ on each slab and
+sum. Temporal projection is contractive in $L^2(V)$, which proves
+the estimate and the identity $J_\QQ=J_\QQ\Pit$.
+\end{proof}
+\noindent
+Let $\Pitx:L^2(L^2(\Omega))\to D(\QQ)$ denote the $L^2(L^2)$ orthogonal projection,
+\begin{align}\label{radau:eqn:space_time_L2_projection}
+	\dual[L^2(L^2(\Omega))]{\Pitx v}{w_\QQ}
+	=
+	\dual[L^2(L^2(\Omega))]{v}{w_\QQ}
+	\qquad\text{for all }w_\QQ\in D(\QQ).
+\end{align}
+\begin{lemma}[Projection properties]\label{radau:lem:projection_properties}
+	Every $v\in L^2(V)$ satisfies
+	\begin{align}\label{radau:eqn:space_time_projection_estimate}
+		\norm{h_{\QQred}^{-1}(\Pit-\Pitx)v}{L^2(L^2(\Omega))}
+		+\norm{\nabla\Pitx v}{L^2(L^2(\Omega))}
+		\leq\Const{P}\norm{\nabla v}{L^2(L^2(\Omega))}.
+	\end{align}
+	The constant $\Const{P}>0$ depends only on $\Const{stb}$, $p$, and the shape
+	regularity of $\TT$.
+\end{lemma}
+\begin{proof}
+	Since $D(\QQ)\subset\PP{k-1}(\mathcal I_\QQ;L^2(\Omega))$, orthogonality implies
+	$\Pitx=\Pitx\Pit$.
+	The Radau quadrature characterises the projection by
+	\begin{align*}
+		(\Pitx v)(r_{I,j})
+		&=\Pi_{\T_I}^x(\Pit v)(r_{I,j}),
+		&&j=1,\dots,k-1,\\
+		(\Pitx v)(t_I)
+		&=\Pi_{\Tred_I}^x(\Pit v)(t_I),
+	\end{align*}
+	which belongs to $D(\QQ)$ and satisfies \eqref{radau:eqn:space_time_L2_projection}, by evaluating the inner products with the exact Radau quadrature.
+	For any $\T\in\TT$,~\eqref{model:projectors} and the spatial
+	quasi-interpolant in~\eqref{radau:eqn:spatial_J} imply
+	\begin{align}\label{radau:eqn:spatial_Pix}
+		\norm{h_\T^{-1}(1-\Pi_\T^x)v}{L^2(\Omega)}
+		\leq(1+\Const{stb})C\norm{\nabla v}{L^2(\Omega)}.
+	\end{align}
+	At an interior Radau nodes, $h_{\Tred_I}^{-1}\leq h_{\T_I}^{-1}$, while at the endpoint
+	the projection and the weight are both associated with $\Tred_I$.
+	Applying~\eqref{model:projectors} and~\eqref{radau:eqn:spatial_Pix} at the Radau nodes and
+	summing by~\eqref{radau:eqn:Radau_exact} proves~\eqref{radau:eqn:space_time_projection_estimate}.
+\end{proof}
+
+\subsubsection{Discrete dual norm control}%
+\label{radau:sub:space_time stability}
+For $w\in L^2(V^*)$, define $A_\QQ^{-1}w\in D(\QQ)$ as the unique solution of
+\begin{align}\label{radau:eqn:discrete_elliptic_projection}
+	\dual{\nabla A_\QQ^{-1}w}{\nabla v_\QQ}
+	=
+	\dual{w}{v_\QQ}
+	\qquad\text{for all }v_\QQ\in D(\QQ).
+\end{align}
+Existence and uniqueness follow from the Lax--Milgram lemma applied to the finite-dimensional space $D(\QQ)$.
+This induces a discrete version of the $L^2(H^{-1}(\Omega))=L^2(V^\star)$ norm.
+\begin{lemma}[Discrete dual norm control]\label{radau:lem:energyC}
+For $w\in L^2(H)$,
+\[
+ \|P_Dw\|_{L^2(V^*)}\lesssim\|A_\QQ^{-1}w\|_{L^2(V)}.
+\]
+\end{lemma}
+\begin{proof}
+For $v\in L^2(V)$, orthogonality and
+\eqref{radau:eqn:discrete_elliptic_projection} give
+\[
+ \langle P_Dw,v\rangle=\langle w,P_Dv\rangle
+ =\langle\nabla A_\QQ^{-1}w,\nabla P_Dv\rangle.
+\]
+Use Lemma~\ref{radau:lem:projection_properties} and take the supremum
+over $\|v\|_{L^2(V)}=1$.
+\end{proof}
+
+\begin{lemma}[Dual norm control]\label{radau:lem:approxC}
+For every $z\in\X(\QQ)$,
+\[
+ \|\partial_tz\|_{L^2(V^*)}\lesssim
+ \|A_\QQ^{-1}\partial_tz\|_{L^2(V)}+\|z\|_{L^2(V)}.
+\]
+\end{lemma}
+\begin{proof}
+For $w\in\PP{k-1}\SS p_0(\QQ)$ and $v\in L^2(V)$,
+orthogonality to $D(\QQ)$ and temporal polynomial reproduction give
+\[
+ \langle(1-P_D)w,v\rangle
+ =\langle(1-J_\QQ)w,(\Pit-P_D)v\rangle.
+\]
+The weighted projection estimate and $h_{\QQred}^2\lesssim\tau_\QQ$
+therefore imply
+\begin{align*}
+ \|(1-P_D)w\|_{L^2(V^*)}
+ &\lesssim\|h_{\QQred}(1-J_\QQ)w\|_{L^2(H)}\\
+ &\lesssim\|h_{\QQred}^{-1}(1-J_\QQ)(\tau_\QQ w)\|_{L^2(H)}
+ \lesssim\|\tau_\QQ w\|_{L^2(V)}.
+\end{align*}
+The slabwise scalar $\tau_\QQ$ commutes with $J_\QQ$.
+Set $w=\partial_tz$, apply the polynomial inverse inequality in
+time, and use Lemma~\ref{radau:lem:energyC} for $P_Dw$.
+\end{proof}
+
+\subsubsection{Space-time stability}%
+\label{radau:sub:Space-time stability}
+\begin{theorem}[Inf--sup condition]\label{radau:thm:infsup}
+	Assume~\eqref{model:admissible}.
+	Then
+	\begin{align}\label{radau:eqn:augmented_infsup}
+		\inf_{0\neq u_\QQ\in\X(\QQ)}
+		\left(
+		\sup_{0\neq\psi_\QQ\in\Y(\QQ)}
+		\frac{b_\QQ(u_\QQ,\psi_\QQ)}{\norm{u_\QQ}{\X}\norm{\psi_\QQ}{\Y}}
+		+
+		\frac{|I_1|^{1/2}\norm{\nabla u_\QQ(0)}{L^2(\Omega)}}{\norm{u_\QQ}{\X}}
+		\right)
+		\geq\gamma>0.
+	\end{align}
+	The constant $\gamma$ depends only on $k$, $p$, $\Const{stb}$,
+	$\Const{rCFL}$, $\Const{grad}$, and the shape regularity of $\TT$.
+\end{theorem}
+\begin{proof}
+	Fix $u_\QQ\in\X(\QQ)$ and set
+	\begin{align*}
+		z_\QQ\coloneqq A_\QQ^{-1}\partial_tu_\QQ,
+		\qquad
+		w_\QQ\coloneqq z_\QQ+R_{\mathcal I}u_\QQ\in D(\QQ).
+	\end{align*}
+	Choose the discrete test function
+	$\psi_\QQ=(2u_\QQ(0),w_\QQ)\in\Y(\QQ)$.
+	By~\eqref{radau:eqn:discrete_elliptic_projection},
+	\begin{align*}
+		\dual{\partial_tu_\QQ}{z_\QQ}
+		&=\norm{\nabla z_\QQ}{L^2(L^2)}^2,\\
+		\dual{\nabla R_{\mathcal I}u_\QQ}{\nabla z_\QQ}
+		&=\dual{\partial_tu_\QQ}{R_{\mathcal I}u_\QQ}.
+	\end{align*}
+	Therefore,~\eqref{radau:eqn:Radau_energy_inequality} implies
+	\begin{align}\label{radau:eqn:discrete_energy_lower_bound}
+		b_\QQ(u_\QQ,\psi_\QQ)
+		&=
+		\norm{\nabla z_\QQ}{L^2(L^2)}^2
+		+\norm{\nabla R_{\mathcal I}u_\QQ}{L^2(L^2)}^2
+		+2\dual{\partial_tu_\QQ}{R_{\mathcal I}u_\QQ}
+		+2\norm{u_\QQ(0)}{L^2(\Omega)}^2 \nonumber \\
+		&\geq
+		\norm{\nabla z_\QQ}{L^2(L^2)}^2
+		+\norm{\nabla R_{\mathcal I}u_\QQ}{L^2(L^2)}^2
+		+\norm{u_\QQ(0)}{L^2(\Omega)}^2.
+	\end{align}
+	Since
+	\begin{align*}
+		\norm{\psi_\QQ}{\Y}^2 \lesssim \norm{\nabla z_\QQ}{L^2(L^2)}^2
+		+\norm{\nabla R_{\mathcal I}u_\QQ}{L^2(L^2)}^2
+		+\norm{u_\QQ(0)}{L^2(\Omega)}^2, 
+	\end{align*}
+	it holds that
+	\begin{align}\label{radau:eqn:energy_supremum}
+		\sup_{0\neq\psi\in\Y(\QQ)}
+		\frac{b_\QQ(u_\QQ,\psi)}{\norm{\psi}{\Y}} \gtrsim \norm{\nabla z_\QQ}{L^2(L^2)}
+		+\norm{\nabla R_{\mathcal I}u_\QQ}{L^2(L^2)}
+		+\norm{u_\QQ(0)}{L^2(\Omega)}
+		.
+	\end{align}
+	By \Cref{radau:lem:approxC} and~\eqref{radau:eqn:Radau_norm_equivalence} we get
+	\begin{align*}
+		\norm{\nabla z_\QQ}{L^2(L^2)}
+		+\norm{\nabla R_{\mathcal I}u_\QQ}{L^2(L^2)}
+		+|I_1|^{1/2}\norm{\nabla u_\QQ(0)}{L^2(\Omega)} \gtrsim
+		\norm{\partial_tu_\QQ}{L^2(V^*)}
+		+\norm{\nabla u_\QQ}{L^2(L^2)}.
+	\end{align*}
+	Combining this estimate with~\eqref{radau:eqn:energy_supremum} and dividing by $\norm{u_\QQ}{\X}$ yields
+	\eqref{radau:eqn:augmented_infsup} and concludes the proof.
+\end{proof}
+\begin{cor}[Homogeneous inf--sup condition]\label{radau:cor:infsup_homogeneous}
+	Under the assumptions of \Cref{radau:thm:infsup},
+	\begin{align}\label{radau:eqn:homogeneous_infsup}
+		\inf_{0\neq u_\QQ\in\X_0(\QQ)}
+		\sup_{0\neq v_\QQ\in D(\QQ)}
+		\frac{b_\QQ(u_\QQ,(0,v_\QQ))}
+		{\norm{u_\QQ}{\X}\norm{v_\QQ}{L^2(V)}}
+		\geq\gamma>0.
+	\end{align}
+\end{cor}
+\begin{proof}
+	For $z\in\X_0(\QQ)$, the test used in the preceding proof is
+$(0,A_\QQ^{-1}\partial_tz+R_\mathcal I z)$.
+Thus it belongs to $\{0\}\times D(\QQ)$. The energy lower bound,
+dual norm control, and Radau norm equivalence, now with zero
+initial value, give \eqref{radau:eqn:homogeneous_infsup} directly.
+Since $\dim\X_0(\QQ)=\dim D(\QQ)$, this also proves unique
+solvability for any prescribed discrete initial trace.
+\end{proof}
+
+\subsubsection{Equivalent Petrov--Galerkin formulation in nested spaces}%
+\label{radau:sub:Equivalent Petrov-Galerkin formulation in nested spaces}
+Set $m\coloneqq\max\{2,6-k\}$ and for an interval $I$, let $\mathcal I_m(I):=\{I_1,\ldots, I_m\}$ be its partition into $m$ equal subintervals.
+\begin{lemma}[Alternative test space]\label{radau:lem:alt_test_space}
+	For every $\QQ\in\mathbb Q$, there exists a conforming subspace
+	$\Dd(\QQ)\subset L^2(V)$ and a bijection $R_{\mathcal I}^\dagger:D(\QQ)\to\Dd(\QQ)$ satisfying
+	\begin{enumerate}[label=(\roman*)]
+		\item
+		$\displaystyle
+		\norm{R_{\mathcal I}^\dagger\psi}{L^2(V)}
+		\leq\Const{PG}\norm{\psi}{L^2(V)}$ for all $\psi\in D(\QQ)$,
+		\item for all $v\in\PP k(\mathcal I;L^2(\Omega)),\ \psi\in D(\QQ),$ it holds
+		\begin{align}\label{radau:eqn:Radau_adjoint_identity}
+			\dual{R_{\mathcal I}v}{\psi}
+			=\dual{v}{R_{\mathcal I}^\dagger\psi},
+		\end{align}
+		\item if $\widehat\QQ\in\mathbb Q(\QQ)$ is obtained by repeated temporal
+		$m$-section and spatial refinement, then
+		$\Dd(\QQ)\subseteq\Dd(\widehat\QQ)$.
+	\end{enumerate}
+	The constant $\Const{PG}>0$ depends only on $k$.
+\end{lemma}
+\begin{proof}
+	We begin by constructing a piecewise polynomial representing endpoint evaluation by integration. 
+	Consider the linear map
+	\begin{align*}
+		L:\PP{k-2}(\mathcal I_m(I))&\to\PP k(I)^*\times\R,\\
+		L(q)&\coloneqq\left(p\mapsto\int_Iq(t)p(t)\,\d t,\ q(t_I)\right),
+	\end{align*}
+	where $q(t_I)$ denotes the right trace from the final subinterval.
+	To prove surjectivity of $L$, it suffices (by the finite-dimensionality) to show injectivity of its adjoint $L^*:\PPk(I)\times \R\to \PP{k-2}(\mathcal{I}_m(I))^*$. Therefore, let \(p\in\PPk(I)\) and \(\alpha\in\mathbb R\) satisfy
+	\begin{align*}
+		\int_I p\, q\d t+\alpha q(t_I)=0 \text{, for all }q\in\PP{k-2}(\mathcal{I}_m(I)).
+	\end{align*}
+	On every nonfinal subinterval in $\mathcal{I}_m(I)$, test functions supported on that interval show that $p$ is
+	orthogonal to $\PP{k-2}$ on that interval and therefore has at least $k-1$ distinct zeros in its interior.
+	On the final subinterval, test functions with $q(t_I)=0$ show that $p$ has at least
+	$k-2$ distinct zeros in its interior.
+	Hence $p$ has at least
+	\begin{align*}
+		(m-1)(k-1)+k-2\geq k+1
+	\end{align*}
+	distinct zeros and must therefore vanish identically, which also gives $\alpha=0$.
+	Surjectivity and scaling from a fixed reference interval provide
+	$\Phi_I\in\PP{k-2}(\mathcal I_m(I))$ such that
+	\begin{align}
+		\int_I\Phi_I p\,\d t
+		&=\frac{|I|}{k^2}p(t_I),\text{ for all }p\in\PP k(I),\label{radau:eqn:Phi_moment}\\
+		\Phi_I(t_I)&=1, \\
+		\norm{\Phi_I}{L^2(I)}&\leq C_k|I|^{1/2}.
+		\label{radau:eqn:Phi_stability}
+	\end{align}
+	Let $q_I\in\PP{k-1}(I)$ vanish at the first $k-1$ interior Radau nodes and satisfy
+	$q_I(t_I)=1$.
+	By~\eqref{radau:eqn:Radau_exact},
+	\begin{align}\label{radau:eqn:R_adjoint}
+		\int_I(R_Ip)q_I\,\d t
+		=\frac{|I|}{k^2}p(t_I)
+		=\int_Ip\Phi_I\,\d t
+		\qquad\text{for all }p\in\PP k(I).
+	\end{align}
+	For $\psi\in\PP{k-1}(I;V)$, let $w\in\PP{k-2}(I;V)$ interpolate $\psi$ at the
+	first $k-1$ Radau nodes.
+	Then
+	\begin{align*}
+		\psi=w-q_I w(t_I) + q_I \psi(t_I).
+	\end{align*}
+	Define $R^\dagger_\II$ for every timestep $I$ as
+	\begin{align}\label{radau:eqn:R_dagger_local}
+		(R_I^\dagger\psi)(t)
+		\coloneqq
+		w(t)+\Phi_I(t)(\psi(t_I)-w(t_I)).
+	\end{align}
+	Exact Radau quadrature for products of degrees $k$ and $k-2$ and~\eqref{radau:eqn:R_adjoint} prove
+	\begin{align*}
+		\int_I\dual[L^2(\Omega)]{R_Iv}{\psi}\,\d t
+		=\int_I\dual[L^2(\Omega)]{v}{R_I^\dagger\psi}\,\d t
+	\end{align*}
+	for every $v\in\PP k(I;L^2(\Omega))$.
+	Scaled finite-dimensional norm equivalence gives
+	\begin{align*}
+		\norm{w}{L^2(I;V)}
+		+|I|^{1/2}\norm{\psi(t_I)-w(t_I)}{V}
+		\lesssim\norm{\psi}{L^2(I;V)},
+	\end{align*}
+	where the implied constant depends on $k$.
+	Together with~\eqref{radau:eqn:Phi_stability}, this proves (i).
+	Injectivity follows from~\eqref{radau:eqn:Radau_adjoint_identity}: if
+	$R_I^\dagger\psi=0$, choose $v$ with $R_Iv=\psi$ to obtain $\|\psi\|_{L^2(I)}=0$.
+	Thus the piecewise operator is a bijection onto its image, which defines $\Dd(\QQ)$.
+	It remains to verify nestedness.
+	The representation~\eqref{radau:eqn:R_dagger_local} shows that every
+	$z\in\Dd(\QQ)$ is piecewise polynomial of degree at most $k-2$ on $\mathcal I_m(I)$ and satisfies
+	\begin{align*}
+		z(t_I)=\psi(t_I)\in\SS p_0(\Tred_I).
+	\end{align*}
+    Let $\widehat\QQ \in \mathbb Q(\QQ)$ be a direct refinement of $\QQ$ and let $z \in \Dd(\QQ)$. Consider first $I \in \II_{\QQ} \cap \II_{\widehat\QQ}$. Since it holds that the associated spatial meshes to $I$ in $\widehat\QQ$ namely $\widehat\T_I, \widehat{\T}_I^{\LCC}$ are refinements of $\T_I, \Tred_I$, it directly follows that $z|_I \in \Dd(\widehat\QQ)$. For $I \in \II_{\QQ} \setminus \II_{\widehat\QQ}$, it holds that $\mathcal I_m(I)=\{I_1,\ldots,I_m\} \subset \II_{\widehat\QQ}$. It holds that $\widehat\T_{I_j}, \widehat{\T}_{I_j}^{\LCC}$ are refinements of $\T_I$ for $j=1,\ldots,m-1$ and that $\widehat\T_{I_m}, \widehat{\T}_{I_m}^{\LCC}$ are refinements of $\T_I, \Tred_I$. Since $z|_{I_j} \in \PP {k-2}(I_j;\SS p_0(\T_I))$ for $1\leq j\leq m$ with 
+	$z(t_I)\in\SS p_0(\Tred_I)$, it holds that $z|_I \in D(\widehat\QQ)$ and $R^{\dagger}_{I_j}z|_{I_j}=z|_{I_j}.$ Thus $z|_I \in \Dd(\widehat\QQ)$.
+	Repeating this argument after each $m$-section proves $\Dd(\QQ)\subseteq\Dd(\widehat\QQ)$ for non-direct refinements.
+\end{proof}
+\noindent
+Property~\eqref{radau:eqn:Radau_adjoint_identity} also holds with spatial gradients:
+\begin{align}\label{radau:eqn:Radau_adjoint_gradient}
+	\dual{\nabla R_{\mathcal I}v}{\nabla\psi}
+	=\dual{\nabla v}{\nabla R_{\mathcal I}^\dagger\psi}
+	\qquad
+	\text{for }v\in\PP k(\mathcal I;V),\ \psi\in D(\QQ).
+\end{align}
+Moreover, taking $v\in\PP{k-1}$ in~\eqref{radau:eqn:Radau_adjoint_identity} gives
+\begin{align}\label{radau:eqn:Pi_R_dagger}
+	\Pit R_{\mathcal I}^\dagger\psi=\psi
+	\qquad\text{for all }\psi\in D(\QQ).
+\end{align}
+Setting
+\begin{align*}
+	\Yd(\QQ)\coloneqq\SS p_0(\T_1)\times\Dd(\QQ)\subset\Y,
+\end{align*}
+allows to state an equivalent form of problem \eqref{radau:eqn:DWP}: Find $u_\QQ \in \X(\QQ)$ such that
+\begin{align}\label{radau:eqn:DWP3}
+    b(u_\QQ,(\psi_0,\psi_\QQ))= \dual{\Pi^k_\II f}{\psi_\QQ} +\dual[L^2(\Omega)]{u_0}{\psi_0}, \text{ for all } (\psi_0,\psi_\QQ) \in \Y^\dagger(\QQ).
+\end{align}
+Note that the trial space $\X(\QQ)$ and the test-space $\Y^\dagger(\QQ)$ are nested under mesh-refinement due to Lemma \ref{radau:lem:alt_test_space}.
+\subsubsection{Quasi-best approximation}
+\label{radau:sub:Quasi-best approximation}
+Let $R_\mathcal I^\star:\PP{k-1}(\mathcal I;V)\to
+\PP k(\mathcal I;V)$ be the polynomial $L^2$ adjoint of Radau
+interpolation. Finite-dimensional Riesz representation on each slab
+gives
+\[
+ \langle R_\mathcal I p,q\rangle=\langle p,R_\mathcal I^\star q\rangle,
+ \qquad \|R_\mathcal I^\star q\|_{L^2(V)}\lesssim\|q\|_{L^2(V)}.
+\]
+Scaling makes the constant independent of slab lengths. This temporal
+operator commutes with spatial gradients and
+$\Pi_\mathcal I^{k-1}R_\mathcal I^\star q=q$.
+Unlike $R_\mathcal I^\dagger$, it takes values in degree-$k$
+polynomials on the original slabs. We use it for error estimates;
+the nested range of $R_\mathcal I^\dagger$ is used for
+quasi-orthogonality.
+\begin{theorem}[Quasi-best approximation]\label{radau:thm:quasi_best}
+	Assume~\eqref{model:admissible} and let
+	$u_0\in\SS p_0(\T_1)$. Suppose $u_\QQ \in \X(\QQ)$ solves \eqref{radau:eqn:DWP3}, and $u \in \X$ solves \eqref{radau:eqn:WP} then
+	\begin{align}\label{radau:eqn:quasi_best}
+		\norm{u-u_\QQ}{\X} \lesssim \inf_{\substack{v_\QQ \in \X(\QQ)\\v_\QQ(0)=u_0}} \norm{u-v_\QQ}{\X},
+	\end{align}
+    where the implied constant is independent of the mesh.
+\end{theorem}
+\begin{proof}
+Let $v_\QQ\in\X(\QQ)$ have initial value $u_0$ and set
+$e_\QQ=u_\QQ-v_\QQ\in\X_0(\QQ)$. For $z\in D(\QQ)$,
+the adjoint identity and temporal projection orthogonality give
+\begin{align*}
+ b_\QQ(e_\QQ,(0,z))
+ &=\langle R_\mathcal I\Pi_\mathcal I^k f,z\rangle
+       -b_\QQ(v_\QQ,(0,z))\\
+ &=\langle f-\partial_tv_\QQ-Av_\QQ,
+                         R_\mathcal I^\star z\rangle\\
+ &=b(u-v_\QQ,(0,R_\mathcal I^\star z)).
+\end{align*}
+Here $R_\mathcal I^\star z$ has degree at most $k$, and its
+degree-$(k-1)$ projection is $z$, so the identities apply to both
+the load and the derivative. Corollary~\ref{radau:cor:infsup_homogeneous},
+boundedness of $b$, and stability of $R_\mathcal I^\star$ imply
+\[
+ \|e_\QQ\|_\X\lesssim
+ \sup_{0\ne z\in D(\QQ)}
+ \frac{|b(u-v_\QQ,(0,R_\mathcal I^\star z))|}{\|z\|_{L^2(V)}}
+ \lesssim\|u-v_\QQ\|_\X.
+\]
+The triangle inequality and the infimum over $v_\QQ$ prove the claim.
+\end{proof}
+
+\subsection{A posteriori error control}%
+\label{radau:sub:A posteriori error control}
+\subsubsection{Error decomposition}%
+\label{radau:sub:Error decomposition}
+The initial data error and the physical residual
+\begin{align}\label{radau:eqn:physical_residual}
+	\operatorname{Res}_\QQ
+	\coloneqq
+	f-\partial_tu_\QQ-Au_\QQ
+	\in L^2(V^*)
+\end{align}
+characterise the discretisation error.
+The residual norm further splits into temporal and spatial contributions.
+
+\begin{lemma}[Error decomposition]\label{radau:lem:error decomposition}
+	If $u\in\X$ and $u_\QQ\in\X(\QQ)$ solve~\eqref{radau:eqn:WP} and
+	\eqref{radau:eqn:DWP}, then
+	\begin{align}\label{radau:eqn:error_residual_equivalence}
+		\norm{u-u_\QQ}{\X}^2
+		&\simeq
+			\norm{u_0-u_\QQ(0)}{H}^2
+			+
+			\norm{\operatorname{Res}_\QQ}{L^2(V^*)}^2.
+	\end{align}
+	Let $J_\QQ\colon L^2(V)\to D(\QQ)$ be a bounded operator satisfying $J_\QQ=J_\QQ\Pit$.
+	The residual norm splits into a temporal Radau part and a spatial
+	contribution as
+	\begin{align}
+		\norm{\operatorname{Res}_\QQ}{L^2(V^*)}
+		&\simeq
+		\norm{(1-R_\II\Pi^k_\II)\operatorname{Res}_\QQ}{L^2(V^*)}
+		+\norm{ \operatorname{Res}_\QQ\circ R_\II^\star(\Pit-J_\QQ)}{L^2(V^*)}.
+		\label{radau:eqn:residual_decomposition}
+	\end{align}
+	The mesh-independent constants in~\eqref{radau:eqn:error_residual_equivalence}
+	depend only on the stability constants of the operator induced by $b$. Those
+	in~\eqref{radau:eqn:residual_decomposition} also depend on the fixed degree $k$ through
+	the $L^2$-stability bounds for $R_\II^\star$, $\Pit$, and
+	$R_\II\Pi_\II^k$, and on the operator norm of $J_\QQ$. 
+\end{lemma}
+\begin{proof}
+	Set $e\coloneqq u-u_\QQ$. For every $(v_0,v)\in\Y$,~\eqref{radau:eqn:WP} and~\eqref{radau:eqn:physical_residual} imply
+	\begin{align*}
+		b(e,(v_0,v))
+		=
+		\dual[L^2(\Omega)]{u_0-u_\QQ(0)}{v_0}
+		+
+		\dual{\operatorname{Res}_\QQ}{v}.
+	\end{align*}
+	The product norm on $\Y$ and the isomorphism induced by $b$
+	prove~\eqref{radau:eqn:error_residual_equivalence}.
+
+	For $g\in L^2(V^*)$ and $q\in\PP{k-1}(\II;V)$, the polynomial adjoint
+	$R_\II^\star\colon\PP{k-1}(\mathcal{I};V)\to \PP{k}(\mathcal{I};V)$ and temporal projection orthogonality imply that
+	\begin{align}
+		\dual{R_\II \Pi_\II^k g}{q}
+		=
+		\dual{\Pi_\II^k g}{R_\II^\star q}
+		=
+		\dual{g}{R_\II^\star q}.
+		\label{radau:eqn:projected_Radau_duality}
+	\end{align}
+	Because $\partial_tu_\QQ\in\PP{k-1}(\II;V^*)$,
+	$R_\II\Pi_\II^k$ reproduces this derivative. The temporal operators commute
+	with the time-independent operator $A$. The projected residual therefore satisfies
+	\begin{align*}
+		R_\II\Pi_\II^k\operatorname{Res}_\QQ
+		=
+		R_\II\Pi_\II^k f-\partial_tu_\QQ-A R_\II u_\QQ.
+	\end{align*}
+	Testing~\eqref{radau:eqn:DWP} with $(0,\psi_\QQ)$ proves the projected Galerkin orthogonality
+	\begin{align}
+		\dual{R_\II \Pi_\II^k\operatorname{Res}_\QQ}{\psi_\QQ}=0,
+		\qquad
+		\text{for all }\psi_\QQ\in D(\QQ).
+	\label{radau:eqn:projected_residual_orthogonality}
+	\end{align}
+	For any $v\in L^2(V)$ and $J_\QQ v\in D(\QQ)$,~\eqref{radau:eqn:projected_Radau_duality}--\eqref{radau:eqn:projected_residual_orthogonality} and $R_\II\Pi_\II^k\operatorname{Res}_\QQ\in\PP{k-1}(\II;V^*)$ imply
+	\begin{align*}
+		\dual{\operatorname{Res}_\QQ}{v}
+		&=
+		\dual{(1-R_\II \Pi_\II^k)\operatorname{Res}_\QQ}{v}
+		+\dual{R_\II \Pi_\II^k\operatorname{Res}_\QQ}{\Pit v}
+		\\
+		&=
+		\dual{(1-R_\II \Pi_\II^k)\operatorname{Res}_\QQ}{v}
+		+\dual{\operatorname{Res}_\QQ}{R_\II^\star(\Pit-J_\QQ)v}.
+	\end{align*}
+	The supremum over unit-norm $v\in L^2(V)$ proves the upper bound
+	\begin{align*}
+		\norm{\operatorname{Res}_\QQ}{L^2(V^*)}
+		\leq
+		\norm{(1-R_\II\Pi_\II^k)\operatorname{Res}_\QQ}{L^2(V^*)}
+		+
+		\norm{
+			\operatorname{Res}_\QQ\circ
+			R_\II^\star(\Pit-J_\QQ)
+		}{L^2(V^*)}.
+	\end{align*}
+	Conversely, the $L^2$-stability of the temporal operators and the boundedness
+	of $J_\QQ$ imply
+	\begin{align*}
+		\norm{(1-R_\II\Pi_\II^k)\operatorname{Res}_\QQ}{L^2(V^*)}
+		\lesssim
+		\norm{\operatorname{Res}_\QQ}{L^2(V^*)},\\
+		\norm{
+			\operatorname{Res}_\QQ\circ
+			R_\II^\star(\Pit-J_\QQ)
+		}{L^2(V^*)}
+		\lesssim
+		\norm{\operatorname{Res}_\QQ}{L^2(V^*)}.
+	\end{align*}
+	These estimates prove the converse inequality in
+	\eqref{radau:eqn:residual_decomposition}.
+\end{proof}
+\subsubsection{Error indicators}%
+\label{radau:sub:Error indicators}
+Throughout the remainder of this section, assume that $u_0\in\SS p_0(\T_1)$,
+so that $u(0)=u_\QQ(0)$.
+Assume in addition that $f\in L^2(L^2(\Omega))$ and
+$f|_I\in H^1(I;V^*)$ for all $I\in\mathcal I_\QQ$.
+For every interval $I\in\mathcal I_\QQ$, the temporal estimator $\eta_t^2(I)\coloneqq \eta_{t,\mathrm{res}}^2(I)+\mathrm{osc}_{t}^2(f,I)$ combines the Radau defect and data oscillation defined by
+\begin{align}
+	\eta_{t,\mathrm{res}}^2(I)
+	&\coloneqq
+	\norm{(1-R_I)\nabla u_\QQ}{L^2(I;L^2(\Omega))}^2,
+	\label{radau:eqn:temporal_indicator}\\
+	\operatorname{osc}_t^2(f,I)
+	&\coloneqq
+	|I|^2\norm{\partial_t f - \Pi^{k-2}_\II \partial_t f}{L^2(I;V^*)}^2.
+	\label{radau:eqn:temporal_oscillation}
+\end{align}
+For $Q=I\times T\in\QQ$, recall that $T^+\in\Tred_I$ is the unique simplex containing $T$ and that $t_I$ is the right endpoint of $I$.
+Write $r_Q\coloneqq f-\partial_tu_\QQ+\Delta u_\QQ$ for the element residual and $j_{I,F}\coloneqq[\nabla u_\QQ]_F\cdot\nu_F$ for the normal flux jump on $I\times F$.
+The spatial estimator in \eqref{inst:space-ind} can equivalently be written as
+\begin{align}\label{radau:eqn:spatial_estimate}
+	\eta_x^2(Q)
+	&\coloneqq\eta_{x,\mathrm{vol}}^2(Q)
+	+\frac{1}{(k+1)^2}\eta_{x,\mathrm{end}}^2(Q)\nonumber\\
+	&\quad+\bigl(|T^+|^{2/n}-|T|^{2/n}\bigr)
+	\norm{(1-\Pi_I^k)f}{L^2(Q)}^2,
+\end{align}
+where the volume and endpoint components are defined by
+\begin{align*}
+	\eta_{x,\mathrm{vol}}^2(Q)
+	&\coloneqq |T|^{2/n}\norm{r_Q}{L^2(I\times T)}^2
+	+\sum_{F\in\F(T)\cap\F(\Omega)}|T|^{1/n}\norm{j_{I,F}}{L^2(I\times F)}^2,\\
+	\eta_{x,\mathrm{end}}^2(Q)
+	&\coloneqq |I|\Bigl(
+	\bigl(|T^+|^{2/n}-|T|^{2/n}\bigr)
+	\norm{(\Pi_I^kr_Q)(t_I)}{L^2(T)}^2\\
+	&\qquad+\sum_{F\in\F(T)\cap\F(\Omega)}
+	\bigl(|T^+|^{1/n}-|T|^{1/n}\bigr)
+	\norm{j_{I,F}(t_I)}{L^2(F)}^2\Bigr).
+\end{align*}
+The excess weights account for the loss of spatial resolution from $T$ to $T^+$ and vanish if $T^+=T$.
+Since $(1-\Pi_I^k)r_Q=(1-\Pi_I^k)f$, the data term completes the projected endpoint residual by its orthogonal temporal remainder.
+Together, the endpoint and data terms measure the weighted squared distances of the residual and flux jumps to temporal polynomials vanishing at $t_I$; see~\Cref{radau:thm:spatial_stability_reduction}.
+For the efficiency estimate, let $\Pi_Q^{\mathrm{loc}}$ denote the $L^2(Q)$ projection onto $\PP{k-1}(I;\PP p(T))$ and define the spatial data oscillation by
+\begin{align}\label{radau:eqn:spatial_oscillation}
+	\operatorname{osc}_x^2(f,\mathcal M)
+	\coloneqq
+	\sum_{Q\in\mathcal M}|T^+|^{2/n}
+	\norm{(1-\Pi_Q^{\mathrm{loc}})f}{L^2(Q)}^2.
+\end{align}%
+For $\mathcal J\subseteq\mathcal I_\QQ$ and $\mathcal M\subseteq\QQ$, the $\ell^2$-sum convention defines the collective estimators and oscillations
+\begin{align*}
+	\eta_t^2(\mathcal J)&\coloneqq\sum_{I\in\mathcal J}\eta_t^2(I),
+	&
+	\eta_x^2(\mathcal M)&\coloneqq\sum_{Q\in\mathcal M}\eta_x^2(Q),\\
+	\operatorname{osc}_t^2(f,\mathcal J)&\coloneqq
+	\sum_{I\in\mathcal J}\operatorname{osc}_t^2(f,I).
+\end{align*}
+In particular, $\eta_t(\mathcal{I}_{\QQ})$ and $\eta_x(\QQ)$ denote the full temporal and spatial estimators, with
+$\eta^2(\QQ)\coloneqq\eta_t^2(\mathcal I_\QQ)+\eta_x^2(\QQ)$.
+\begin{theorem}[Reliability and efficiency]\label{radau:thm:reliability_efficiency}
+	There exist constants $\Const{rel},\Const{eff}>0$ such that
+	\begin{align}\label{radau:eqn:reliability_efficiency}
+		\Const{rel}^{-1}\norm{u-u_\QQ}{\X}
+		&\leq
+		\eta_t(\mathcal I_\QQ)+\eta_x(\QQ),\\
+		\eta_t(\mathcal I_\QQ)+\eta_x(\QQ)
+		&\leq
+		\Const{eff}\left(
+		\norm{u-u_\QQ}{\X}
+		+\operatorname{osc}_t(f,\mathcal I_\QQ)
+		+\operatorname{osc}_x(f,\QQ)
+		\right).
+	\end{align}
+	The reliability constant depends only on $k$, $p$, and the shape regularity.
+	The efficiency constant depends additionally on $\max_{Q\in\QQ}h_\QQred|_Q/h_\QQ|_Q$.
+\end{theorem}
+\begin{proof}[Proof of reliability]
+	Apply \Cref{radau:lem:error decomposition} with $J_\QQ$ from~\Cref{radau:lem:quasi-interpolation}.
+	Stability of $R_I\Pi_I^k$ and reproduction of $\PP{k-1}(I;V^*)$ imply for every $I\in\mathcal I_\QQ$ that
+    \begin{align*}
+        \norm{(1-R_I \Pi^k_I)f}{L^2(I;V^\star)}&\leq  \norm{(\Pi^{k-1}_I-R_I \Pi^k_I)f}{L^2(I;V^\star)} +  \norm{(1-\Pi^{k-1}_I)f}{L^2(I;V^\star)}\\
+        &= \norm{R_I \Pi^k_I(\Pi^{k-1}_I-1)f}{L^2(I;V^\star)} +  \norm{(1-\Pi^{k-1}_I)f}{L^2(I;V^\star)}\\
+        &\lesssim \norm{(1-\Pi^{k-1}_I)f}{L^2(I;V^\star)}.
+    \end{align*}
+   The temporal approximation property of the $L^2$ projection implies
+	\begin{align*}
+		\norm{(1-\Pi_I^{k-1})f}{L^2(I;V^\star)}
+		&\lesssim |I|\norm{(1-\Pi_I^{k-2})\partial_t f}{L^2(I;V^\star)}.
+    \end{align*}
+	Summation over $I\in\mathcal I_\QQ$ bounds the data defect $(1-R_\II\Pi_\II^k)f$ by the temporal oscillation,
+	\begin{align}
+		\norm{(1-R_\II\Pi_\II^k)f}{L^2(V^*)}
+		\lesssim
+		\operatorname{osc}_t(f,\mathcal I_\QQ).
+		\label{radau:eqn:Radau_data_defect_bound}
+	\end{align}
+	Since
+	$\partial_tu_\QQ\in\PP{k-1}(\II;V^*)$ and
+	$Au_\QQ\in\PP k(\II;V^*)$, polynomial reproduction and commutation with $A$ imply that
+	\begin{align*}
+		R_\II\Pi_\II^k\partial_tu_\QQ
+		&=\partial_tu_\QQ,
+		&
+		R_\II\Pi_\II^k Au_\QQ
+		&=A R_\II u_\QQ.
+	\end{align*}
+	Consequently,~\eqref{radau:eqn:Radau_data_defect_bound} and
+	$\norm{Av}{V^*}=\norm{\nabla v}{L^2(\Omega)}$ bound the temporal residual component by $\eta_t(\mathcal I_\QQ)$,
+	\begin{align}
+		\norm{(1-R_\II\Pi_\II^k)\operatorname{Res}_\QQ}{L^2(V^*)}
+		\lesssim
+		\operatorname{osc}_t(f,\mathcal I_\QQ)
+		+
+		\norm{(1-R_\II)\nabla u_\QQ}{L^2(L^2(\Omega))}
+		\simeq
+		\eta_t(\mathcal I_\QQ).
+		\label{radau:eqn:temporal_residual_bound}
+	\end{align}
+	For the spatial component,~\eqref{radau:eqn:projected_Radau_duality} transfers the adjoint from the test function to the residual.
+	On each $I\in\mathcal I_\QQ$, the local duality pairing satisfies
+	\begin{align*}
+		\dual[]{\operatorname{Res}_\QQ}{ R_I^\star(\Pit[I]-J_\QQ)v}
+		=
+		\dual[]{R_I\Pi^k_{I}\operatorname{Res}_\QQ}{(\Pit[I]-J_\QQ)v}
+		\qquad\text{for all }v\in L^2(I;V).
+	\end{align*}
+	The integrand on the right has degree at most $2k-2$ in time, so the $k$-point Radau quadrature is exact.
+	At the interior nodes, $J_\QQ$ uses $J_{\T_I}$, whereas at $t_I$ it uses $J_{\Tred_I}$.
+	Since $u_\QQ(t_I)\in\SS p_0(\Tred_I)$, its flux jumps vanish inside each $T^+$.
+	Elementwise integration by parts, spatial approximation, and trace estimates on the respective meshes bound the spatial component by the nodal residuals,
+	\begin{align}
+    \begin{split}
+		\norm{\operatorname{Res}_\QQ\circ R_\II^\star(\Pit-J_\QQ)}{L^2(I;V^*)}^2
+	&\lesssim
+		|I|\sum_{j=1}^{k-1}\sum^{}_{T\in\T_I} \Big( |T|^{2/n}\|(\Pi^k_I r_Q)(r_{I,j})\|_{L^2(T)}^2
+	\\
+    &\qquad\qquad+\sum^{}_{F\in \F(T)\cap\F(\Omega)} |T|^{1/n}\|j_{I,F}(r_{I,j})\|_{L^2(F)}^2 \Big)\\
+    &\qquad+ |I|\sum^{}_{T\in\T_I} \Big( |T^+|^{2/n}\|(\Pi^k_I r_Q)(t_I)\|_{L^2(T)}^2
+	\\
+    &\qquad\qquad+\sum^{}_{F\in \F(T)\cap\F(\Omega)} |T^+|^{1/n}\|j_{I,F}(t_I)\|_{L^2(F)}^2 \Big).
+    \end{split}
+		\label{radau:eqn:spatial_functional_reliability}
+	\end{align}
+	Split the endpoint volume weight as $|T^+|^{2/n}=|T|^{2/n}+(|T^+|^{2/n}-|T|^{2/n})$ and the jump weight analogously with exponent $1/n$.
+	The terms weighted by $|T|^{2/n}$ and $|T|^{1/n}$ then include all $k$ Radau nodes.
+	Exact quadrature and the $L^2$-stability of $R_I\Pi_I^k$ bound these terms by the volume component $\eta_{x,\mathrm{vol}}^2(Q)$.
+	The remaining terms form the endpoint component $\eta_{x,\mathrm{end}}^2(Q)$.
+	Summation of~\eqref{radau:eqn:spatial_functional_reliability} over all intervals therefore proves that
+	\begin{align*}
+		\norm{\operatorname{Res}_\QQ\circ R_\II^\star(\Pit-J_\QQ)}{L^2(V^*)}^2
+		&\lesssim
+		\sum_{Q\in\QQ}\bigl(\eta_{x,\mathrm{vol}}^2(Q)+\eta_{x,\mathrm{end}}^2(Q)\bigr)
+		\leq(k+1)^2\eta_x^2(\QQ).
+	\end{align*}
+	The error decomposition and~\eqref{radau:eqn:temporal_residual_bound} prove reliability,
+	\begin{align*}
+		\norm{u-u_\QQ}{\X}
+		\lesssim\eta_t(\mathcal I_\QQ)+\eta_x(\QQ).
+	\end{align*}
+\end{proof}
+\begin{proof}[Proof of efficiency]
+	The temporal Radau defect $(1-R_\II)u_\QQ$ satisfies
+	\begin{align*}
+		A(1-R_\II)u_\QQ
+		=
+		(1-R_\II \Pi^k_\II)f-(1-R_\II \Pi^k_\II)\operatorname{Res}_\QQ.
+	\end{align*}
+	The identity $\norm{Av}{V^*}=\norm{\nabla v}{L^2(\Omega)}$,~\eqref{radau:eqn:Radau_data_defect_bound}, and stability of $R_\II\Pi_\II^k$ prove temporal efficiency,
+	\begin{align}
+		\eta_t(\mathcal I_\QQ)
+		\lesssim
+		\norm{\operatorname{Res}_\QQ}{L^2(V^*)}
+		+
+		\operatorname{osc}_t(f,\mathcal I_\QQ).
+		\label{radau:eqn:temporal_efficiency}
+	\end{align}
+	For the spatial endpoint and data terms, the polynomial endpoint estimate and Pythagoras imply for every Hilbert space $Z$ and $g\in L^2(I;Z)$ that
+	\begin{align*}
+		\norm{(1-\Pi_I^k)g}{L^2(I;Z)}^2
+		+\frac{|I|}{(k+1)^2}\norm{(\Pi_I^kg)(t_I)}{Z}^2
+		\leq\norm{g}{L^2(I;Z)}^2.
+	\end{align*}
+	Applying this estimate to the element residuals and flux jumps bounds~\eqref{radau:eqn:spatial_estimate} by the time-integrated residual terms with enlarged spatial weights,
+	\begin{align*}
+		\eta_x^2(\QQ)
+		\leq\sum_{Q=I\times T\in\QQ}\Bigl(
+		|T^+|^{2/n}\norm{r_Q}{L^2(Q)}^2
+		+\sum_{F\in\F(T)\cap\F(\Omega)}|T^+|^{1/n}\norm{j_{I,F}}{L^2(I\times F)}^2\Bigr).
+	\end{align*}
+	Set $\Lambda_\wedge\coloneqq\max_{Q\in\QQ}h_\QQred|_Q/h_\QQ|_Q$ and write $r_Q^{\mathrm{loc}}\coloneqq\Pi_Q^{\mathrm{loc}}f-\partial_tu_\QQ+\Delta u_\QQ$ for the polynomial residual.
+	For the element bubble $b_T$, a spatial inverse estimate bounds the $L^2(V)$ norm of $|T^+|^{2/n}b_T r_Q^{\mathrm{loc}}$ by $\Lambda_\wedge$ times the weighted $L^2$ norm of $r_Q^{\mathrm{loc}}$, up to shape-regularity and polynomial-degree constants.
+	Testing the physical residual with the sum of these bubble functions controls the volume terms by $\Lambda_\wedge\norm{\operatorname{Res}_\QQ}{L^2(V^*)}$ and the data remainder in~\eqref{radau:eqn:spatial_oscillation}.
+	Weighted face-bubble tests, the volume estimate, and bounded patch overlap establish the same bound for the flux jumps.
+	Together, these estimates prove spatial efficiency,
+	\begin{align}\label{radau:eqn:spatial_efficiency}
+		\eta_x(\QQ)
+		\lesssim\Lambda_\wedge\norm{\operatorname{Res}_\QQ}{L^2(V^*)}
+		+\operatorname{osc}_x(f,\QQ).
+	\end{align}
+	Together with~\eqref{radau:eqn:temporal_efficiency} and~\eqref{radau:eqn:error_residual_equivalence}, this proves efficiency with the stated mesh-size dependence.
+\end{proof}
+
+\subsection{Stability (A1) and reduction (A2)}%
+\label{radau:sub:Stability and reduction}
+Let $\QQ\in\mathbb Q$ and $\widehat\QQ\in\mathbb Q(\QQ)$.
+A hat denotes an estimator evaluated with the fine solution $u_{\widehat\QQ}$ and the fine-mesh projections and weights.
+The notation $\eta_t(\mathcal J;v)$ and $\eta_x(\mathcal M;v)$ replaces the discrete solution by $v$ while keeping $f$ fixed.
+For a set $\mathcal J$ of intervals, set
+$\omega_t(\mathcal J)\coloneqq\bigcup_{I\in\mathcal J}I$.
+
+\begin{theorem}[Temporal stability and reduction]
+\label{radau:thm:temporal_stability_reduction}
+	Set
+		$C_{\mathrm{rad},k}
+		\coloneqq
+		\left(\frac{4k}{2k-1}\right)^{1/2}$.
+	Every refinement $\widehat\QQ\in\mathbb Q(\QQ)$ satisfies stability on common intervals and reduction on refined intervals in the form
+	\begin{align}
+		\left|
+		\widehat\eta_t(
+			\mathcal I_\QQ\cap\mathcal I_{\widehat\QQ})
+		-
+		\eta_t(
+			\mathcal I_\QQ\cap\mathcal I_{\widehat\QQ})
+		\right|
+		&\leq
+		C_{\mathrm{rad},k}
+		\norm{\nabla(u_{\widehat\QQ}-u_\QQ)}
+		{L^2(
+			\omega_t(
+				\mathcal I_\QQ\cap\mathcal I_{\widehat\QQ});
+			L^2(\Omega))},
+		\tag{A1$_t$}\label{radau:eqn:A1_t}
+		\\
+		\widehat\eta_t(
+			\mathcal I_{\widehat\QQ}\setminus\mathcal I_\QQ)
+		-
+		m^{-1}
+		\eta_t(
+			\mathcal I_\QQ\setminus\mathcal I_{\widehat\QQ})
+		&\leq
+		C_{\mathrm{rad},k}
+		\norm{\nabla(u_{\widehat\QQ}-u_\QQ)}
+		{L^2(
+			\omega_t(
+				\mathcal I_\QQ\setminus
+				\mathcal I_{\widehat\QQ});
+			L^2(\Omega))}.
+		\tag{A2$_t$}\label{radau:eqn:A2_t}
+	\end{align}
+\end{theorem}
+\begin{proof}
+	On intervals common to both temporal meshes, the Radau interpolation
+	operators and the data-oscillation contributions coincide.
+	The reverse triangle inequality and stability of $1-R_I$ prove~\eqref{radau:eqn:A1_t},
+	\begin{align*}
+		\left|
+		\widehat\eta_t(
+			\mathcal I_\QQ\cap\mathcal I_{\widehat\QQ})
+		-
+		\eta_t(
+			\mathcal I_\QQ\cap\mathcal I_{\widehat\QQ})
+		\right|
+		&\leq
+		\Big(
+		\sum_{
+			I\in\mathcal I_\QQ\cap
+			\mathcal I_{\widehat\QQ}}
+		\norm{(1-R_I)\nabla (u_{\widehat\QQ}-u_\QQ)}
+		{L^2(I;L^2(\Omega))}^2
+		\Big)^{1/2}
+		\\
+		&\leq
+		C_{\mathrm{rad},k}
+		\norm{\nabla (u_{\widehat\QQ}-u_\QQ)}
+		{L^2(
+			\omega_t(
+				\mathcal I_\QQ\cap
+				\mathcal I_{\widehat\QQ});
+			L^2(\Omega))}.
+	\end{align*}
+
+	Let
+	$I\in
+	\mathcal I_\QQ\setminus\mathcal I_{\widehat\QQ}$
+	and denote its fine descendants by
+	\[
+		\widehat{\mathcal I}(I)
+		\coloneqq
+		\set{
+			\widehat I\in\mathcal I_{\widehat\QQ}
+		}{
+			\widehat I\subset I
+		}.
+	\]
+	Reproduction of $\PP{k-1}(J;X)$ and scaling from the reference interval show for every
+	$p\in\PP k(I;X)$ and every subinterval $J\subseteq I$ that
+	\begin{align}
+		\norm{(1-R_J)p}{L^2(J;X)}^2
+		=
+		c_{\mathrm{rad},k}
+		|J|^{2k+1}
+		\norm{\partial_t^kp}{X}^2,
+		\label{radau:eqn:Radau_defect_scaling}
+	\end{align}
+	where $c_{\mathrm{rad},k}>0$ depends only on $k$.
+	Every fine descendant satisfies $|\widehat I|\leq |I|/m$.
+	Summing~\eqref{radau:eqn:Radau_defect_scaling} over these descendants proves contraction of the Radau defect $(1-R_I)p$,
+	\begin{align}
+		\sum_{\widehat I\in\widehat{\mathcal I}(I)}
+		\norm{(1-R_{\widehat I})p}
+		{L^2(\widehat I;X)}^2
+		&\leq
+		m^{-2k}
+		\norm{(1-R_I)p}{L^2(I;X)}^2.
+		\label{radau:eqn:temporal_Radau_reduction}
+	\end{align}
+	The best-approximation property of $\Pi_{\widehat I}^{k-2}$ and the same length bound prove contraction of the data oscillation $\operatorname{osc}_t(f,I)$,
+	\begin{align}
+		\sum_{\widehat I\in\widehat{\mathcal I}(I)}
+		\operatorname{osc}_t^2(f,\widehat I)
+		&\leq
+		m^{-2}\operatorname{osc}_t^2(f,I).
+		\label{radau:eqn:temporal_oscillation_reduction}
+	\end{align}
+	Applying~\eqref{radau:eqn:temporal_Radau_reduction} with $p=\nabla u_\QQ|_I$ and combining it with~\eqref{radau:eqn:temporal_oscillation_reduction} proves reduction for the fixed coarse solution,
+	\[
+		\sum_{\widehat I\in\widehat{\mathcal I}(I)}
+		\widehat\eta_t^2(\widehat I;u_\QQ)
+		\leq
+		m^{-2}\eta_t^2(I).
+	\]
+	Summation over all refined coarse intervals proves that
+	\[
+		\widehat\eta_t(
+			\mathcal I_{\widehat\QQ}\setminus
+			\mathcal I_\QQ;
+			u_\QQ)
+		\leq
+		m^{-1}
+		\eta_t(
+			\mathcal I_\QQ\setminus
+			\mathcal I_{\widehat\QQ};
+			u_\QQ).
+	\]
+	The reverse triangle inequality and stability of $1-R_{\widehat I}$ control the change of discrete solution,
+	\begin{align*}
+		\left|\widehat\eta_t(
+			\mathcal I_{\widehat\QQ}\setminus
+			\mathcal I_\QQ;
+			u_{\widehat\QQ})
+		-
+		\widehat\eta_t(
+			\mathcal I_{\widehat\QQ}\setminus
+			\mathcal I_\QQ;
+			u_\QQ)\right|\leq
+		C_{\mathrm{rad},k}
+		\norm{\nabla (u_{\widehat\QQ}-u_\QQ)}
+		{L^2(
+			\omega_t(
+				\mathcal I_\QQ\setminus
+				\mathcal I_{\widehat\QQ});
+			L^2(\Omega))},
+	\end{align*}
+	which together with the preceding reduction proves~\eqref{radau:eqn:A2_t}.
+\end{proof}
+
+\begin{theorem}[Spatial stability and reduction]\label{radau:thm:spatial_stability_reduction}
+	Let $\mathcal M\subseteq\QQ$ and $\widehat\QQ\in\mathbb Q(\QQ)$, and denote the fine descendants of $\mathcal M$ by
+	\begin{align*}
+		\widehat{\mathcal M}
+		\coloneqq\set{\widehat Q\in\widehat\QQ}{\widehat Q\subseteq Q\text{ for some }Q\in\mathcal M}.
+	\end{align*}
+	The spatial estimator satisfies the one-sided stability estimate
+	\begin{align}\label{radau:eqn:A1_x}
+		\widehat\eta_x(\widehat{\mathcal M})-\eta_x(\mathcal M)
+		\leq\Lambda_{1,x}\norm{u_{\widehat\QQ}-u_\QQ}{\X}.
+	\end{align}
+	If $\mathcal M\subseteq\QQ\cap\widehat\QQ$ and $\widehat T^+=T^+$ for every $Q=I\times T\in\mathcal M$, the estimate is two-sided,
+	\begin{align*}
+		\bigl|\widehat\eta_x(\mathcal M)-\eta_x(\mathcal M)\bigr|
+		\leq\Lambda_{1,x}\norm{u_{\widehat\QQ}-u_\QQ}{\X}.
+	\end{align*}
+	Suppose that for every $Q=I\times T\in\mathcal M$ and every fine descendant $\widehat Q=\widehat I\times\widehat T\subset Q$, the elements $\widehat T$ and $\widehat T^+$ are strict descendants of $T$ and $T^+$, respectively.
+	Then the spatial estimator satisfies the reduction estimate
+	\begin{align}\label{radau:eqn:A2_x}
+		\widehat\eta_x(\widehat{\mathcal M})-2^{-1/(2n)}\eta_x(\mathcal M)
+		\leq\Lambda_{2,x}\norm{u_{\widehat\QQ}-u_\QQ}{\X}.
+	\end{align}
+	The constants $\Lambda_{1,x}$ and $\Lambda_{2,x}$ depend only on $k$, $p$, $\Const{rCFL}$, and the shape regularity.
+\end{theorem}
+\begin{proof}
+	Let $\Pi_{I,\circ}^k$ be the $L^2(I)$ projection onto
+	$\PP k_\circ(I)\coloneqq\set{q\in\PP k(I)}{q(t_I)=0}$, and set $E_I\coloneqq1-\Pi_{I,\circ}^k$.
+	These projections also act on Hilbert-space-valued functions.
+	The shifted Legendre polynomials $L_j^I$ are normalised by $L_j^I(t_I)=1$.
+	The polynomial
+	\begin{align*}
+		K_I=|I|^{-1}\sum_{j=0}^k(2j+1)L_j^I
+	\end{align*}
+	represents endpoint evaluation on $\PP k(I)$ and satisfies $\norm{K_I}{L^2(I)}^2=(k+1)^2/|I|$.
+	Since $K_I$ spans the orthogonal complement of $\PP k_\circ(I)$ in $\PP k(I)$, Pythagoras implies for every Hilbert space $Z$ and $g\in L^2(I;Z)$ that
+	\begin{align}\label{radau:eqn:endpoint_projection_identity}
+		\norm{E_Ig}{L^2(I;Z)}^2
+		=\norm{(1-\Pi_I^k)g}{L^2(I;Z)}^2
+		+\frac{|I|}{(k+1)^2}\norm{(\Pi_I^kg)(t_I)}{Z}^2.
+	\end{align}
+	Since $(1-\Pi_I^k)r_Q=(1-\Pi_I^k)f$ and $(1-\Pi_I^k)j_{I,F}=0$,~\eqref{radau:eqn:endpoint_projection_identity} rewrites~\eqref{radau:eqn:spatial_estimate} as
+	\begin{align}\label{radau:eqn:spatial_indicator_orthogonal}
+		\begin{split}
+			\eta_x^2(Q)
+			&=|T|^{2/n}\norm{\Pi_{I,\circ}^kr_Q}{L^2(Q)}^2
+			+|T^+|^{2/n}\norm{E_Ir_Q}{L^2(Q)}^2\\
+			&\quad+\sum_{F\in\F(T)\cap\F(\Omega)}\Bigl(
+			|T|^{1/n}\norm{\Pi_{I,\circ}^kj_{I,F}}{L^2(I\times F)}^2
+			+|T^+|^{1/n}\norm{E_Ij_{I,F}}{L^2(I\times F)}^2\Bigr).
+		\end{split}
+	\end{align}
+	For the fixed coarse solution $u_\QQ$, refinement changes only the spatial weights and temporal projections.
+	For the volume residual on a coarse cell $Q=I\times T$, the comparison rests on the identity
+	\begin{align}\label{radau:eqn:weighted_endpoint_split}
+		h^2\norm{g}{L^2(I)}^2+(H^2-h^2)\norm{E_Ig}{L^2(I)}^2
+		=h^2\norm{\Pi_{I,\circ}^kg}{L^2(I)}^2+H^2\norm{E_Ig}{L^2(I)}^2
+	\end{align}
+	for $0<h\leq H$ and $g\in L^2(I)$.
+	The right-hand side is nondecreasing in $h$ and $H$.
+	Apply it to $r_Q$ pointwise in space with $h=|T|^{1/n}$ and $H=|T^+|^{1/n}$.
+	If $I$ is unrefined, the temporal projection is unchanged and neither spatial weight increases.
+
+	If $I$ is subdivided, let $J_*$ be its final temporal descendant.
+	At every new interior temporal endpoint, both adjacent spatial meshes refine $\T_I$, so the fine endpoint size is at most $h$.
+	The contribution on each nonfinal descendant $J$ is therefore bounded by $h^2\norm{g}{L^2(J)}^2$.
+	Since the restriction of $\Pi_{I,\circ}^kg$ to $J_*$ vanishes at $t_I$, best approximation implies that
+	\begin{align}\label{radau:eqn:endpoint_projection_refinement}
+		\norm{E_{J_*}g}{L^2(J_*)}
+		\leq\norm{g-\Pi_{I,\circ}^kg}{L^2(J_*)}
+		=\norm{E_Ig}{L^2(J_*)}.
+	\end{align}
+	Since the final fine weights satisfy $\widehat h\leq h$ and $\widehat H\leq H$, their contribution is at most
+	\begin{align*}
+		h^2\norm{g}{L^2(J_*)}^2+(H^2-h^2)\norm{E_Ig}{L^2(J_*)}^2.
+	\end{align*}
+	Summation over the temporal descendants and integration over the spatial descendants prove monotonicity for the fixed function.
+	The jump contribution satisfies the same comparison with spatial exponent $2/n$ replaced by $1/n$.
+	Fine faces inside $T$ have zero jump for $u_\QQ$, while the remaining fine faces partition the coarse faces.
+
+	Refining $T$ alone need not reduce the component weighted by $|T^+|^{2/n}$ in~\eqref{radau:eqn:spatial_indicator_orthogonal}.
+	Under the strict-refinement hypothesis, the fine element sizes are at most $2^{-1/n}h$ and the final endpoint sizes are at most $2^{-1/n}H$.
+	At a new interior temporal endpoint, both adjacent spatial meshes refine the first bisection of $T$, so their common coarsening also has size at most $2^{-1/n}h$.
+	The same comparison therefore gains the factor $2^{-2/n}$ for volume terms and $2^{-1/n}$ for face terms.
+	The fixed coarse solution therefore satisfies
+	\begin{align}\label{radau:eqn:spatial_fixed_function_refinement}
+		\widehat\eta_x(\widehat{\mathcal M};u_\QQ)
+		\leq\eta_x(\mathcal M;u_\QQ),
+		\qquad
+		\widehat\eta_x(\widehat{\mathcal M};u_\QQ)
+		\leq2^{-1/(2n)}\eta_x(\mathcal M;u_\QQ)
+	\end{align}
+	in the general and strictly refined cases, respectively.
+
+	Set $e\coloneqq u_{\widehat\QQ}-u_\QQ\in\X(\widehat\QQ)$.
+	The reverse triangle inequality bounds the change of estimator by the estimator applied to $e$ with zero data.
+	On each fine interval $J$, its element residual and flux jumps are polynomials of degree at most $k$ in time.
+	Thus~\eqref{radau:eqn:endpoint_projection_identity} reduces their $E_J$ contributions to endpoint values with weight $|J|/(k+1)^2$.
+	Spatial inverse and trace estimates control the volume terms on the slab mesh.
+	At $t_J$, these estimates apply to $\Delta e(t_J)$ and the flux jumps on the reduced mesh $\widehat{\T}_J^{\LCC}$ because $e(t_J)\in\SS p_0(\widehat{\T}_J^{\LCC})$.
+	The reverse CFL condition and temporal inverse estimates then bound the squared perturbation by
+	\begin{align*}
+		\sum_{J\in\mathcal I_{\widehat\QQ}}\Bigl(
+		|J|\norm{\partial_te}{L^2(J;L^2(\Omega))}^2
+		+\norm{e}{L^2(J;V)}^2\Bigr).
+	\end{align*}
+	Duality and a temporal inverse estimate control the time-derivative term in the graph norm,
+	\begin{align*}
+		|J|\norm{\partial_te}{L^2(J;L^2(\Omega))}^2
+		&\leq |J|\norm{\partial_te}{L^2(J;V^*)}\norm{\partial_te}{L^2(J;V)}\\
+		&\lesssim\norm{\partial_te}{L^2(J;V^*)}\norm{e}{L^2(J;V)}.
+	\end{align*}
+	Young's inequality and summation over $J$ prove for every $\mathcal S\subseteq\widehat\QQ$ that
+	\begin{align}\label{radau:eqn:spatial_indicator_perturbation}
+		\bigl|\widehat\eta_x(\mathcal S;u_{\widehat\QQ})-\widehat\eta_x(\mathcal S;u_\QQ)\bigr|
+		\lesssim\norm{e}{\X}.
+	\end{align}
+	Combining~\eqref{radau:eqn:spatial_fixed_function_refinement} and~\eqref{radau:eqn:spatial_indicator_perturbation} proves~\eqref{radau:eqn:A1_x} and~\eqref{radau:eqn:A2_x}.
+	On common cells with unchanged endpoint elements, both estimators use the same weights and projections, so~\eqref{radau:eqn:spatial_indicator_perturbation} also proves two-sided stability.
+\end{proof}
+\subsection{General quasi-orthogonality (A3)}%
+\label{radau:sub:quasi_orthogonality_marking}
+\begin{theorem}[General quasi-orthogonality]\label{radau:thm:general_quasi_orthogonality}
+	Let $\QQ_0\leq\QQ_1\leq\cdots$ be a nested sequence of admissible refinements satisfying~\eqref{model:admissible}.
+	Let $u_\ell\coloneqq u_{\QQ_\ell}$ solve~\eqref{radau:eqn:DWP3} with $u_\ell(0)=u_0\in S(\T_{I_1^0})$.
+	There exists a function $C_{\mathrm{qo}}\colon\mathbb N_0\to(0,\infty)$ with
+	$C_{\mathrm{qo}}(N)=o(N)$ as $N\to\infty$ such that
+	\begin{align}\label{radau:eqn:general_quasi_orthogonality}
+		\sum_{j=\ell}^{\ell+N}
+		\norm{u_{j+1}-u_j}{\X}^2
+		\leq
+		C_{\mathrm{qo}}(N)
+		\left(
+		\eta_t^2(\mathcal I_{\QQ_\ell}) + \eta_x^2(\QQ_\ell)
+		\right)
+	\end{align}
+	for all $\ell,N\in\mathbb N_0$.
+\end{theorem}
+\begin{proof}
+	Let $I_1^0=(0,t_1]$ be the first initial slab and put
+$\chi(t)=(1-t/t_1)_+u_0$. This continuous piecewise affine lifting
+belongs to every trial space in the chain. Set
+$F=f-(\partial_t+A)\chi$. The subtracted term is polynomial of
+degree at most one on each initial slab, so every temporal
+projection $\Pi_\mathcal I^k$ reproduces it.
+	Let
+	\begin{align*}
+		\T_{\QQ_{\ell+N+1}}\coloneqq\T_1\SCR\cdots\SCR\T_{\#\II_{\QQ_{\ell+N+1}}}
+	\end{align*}
+	be the smallest common refinement of all spatial meshes in $\QQ_{\ell+N+1}$ and set $\mathbf{V}\coloneqq\mathcal S_0^p(\T_{\QQ_{\ell+N+1}})$.
+	For $\QQ\in\{\QQ_\ell,\ldots,\QQ_{\ell+N+1}\}$, define the auxiliary bilinear form $\widetilde b$ by
+	\begin{align*}
+		\widetilde{b}((z,g),(v,w)) := b(z,(0,v)) + \int_{0}^{\tend} \dual[]{g}{w-v} \ ds,
+	\end{align*}
+	for $z\in\X_0(\QQ)$, $g\in\PP k(\II;\mathbf{V}^\star)$, $v\in\Dd(\QQ)$, and $w\in\PP k(\II;\mathbf{V})$.
+	To prove uniform inf--sup stability, let $(z,g)\in\X_0(\QQ)\times\PP k(\II;\mathbf{V}^\star)$.
+	The uniform inf--sup stability of the original Petrov--Galerkin problem and~\Cref{radau:lem:alt_test_space} provide $v\in\Dd(\QQ)$ such that
+\begin{align}
+	b(z,(0,v))
+	&\gtrsim
+	\norm{z}{\X}^2,
+	&
+	\norm{v}{L^2(V)}
+	&\lesssim
+	\norm{z}{\X}.
+	\label{radau:eqn:qo_norming_test}
+\end{align}
+
+Let $w_v\in \PP k(\II;\mathbf{V})$ be the unique function satisfying
+\begin{align}
+	\int_0^{\tend}
+	\dual[]{g'}{w_v}\,\d s
+	=
+	\int_0^{\tend}
+	\dual[]{g'}{v}\,\d s
+	\qquad\text{for all }g'\in \PP k(\II;\mathbf{V}^\star).
+	\label{radau:eqn:qo_projection_of_test_function}
+\end{align}
+Testing~\eqref{radau:eqn:qo_projection_of_test_function} with $g'=A w_v$ bounds $w_v$ by
+\begin{align}
+	\norm{w_v}{L^2(V)}
+	\leq
+	\norm{v}{L^2(V)}
+	\lesssim
+	\norm{z}{\X}.
+	\label{radau:eqn:qo_projection_stability}
+\end{align}
+Set $w\coloneqq w_v+A_{\mathbf{V}}^{-1}g\in\PP k(\II;\mathbf{V})$, where the discrete elliptic inverse $A_{\mathbf{V}}^{-1}\colon\mathbf{V}^\star\to\mathbf{V}$ is defined by
+\begin{align*}
+	\dual[L^2(\Omega)
+	]{\nabla A_{\mathbf{V}}^{-1}u}{\nabla v} = \dual[]{u}{v}, \quad u \in \mathbf{V}^\star, v \in \mathbf{V}.
+\end{align*}
+The defining identity of $w_v$ cancels the pairing of $g$ with $w_v-v$ and proves that
+\begin{align*}
+	\widetilde b((z,g),(v,w))
+	&=
+	b(z,(0,v))
+	+
+	\int_0^{\tend}
+	\dual[]{g}{A_{\mathbf{V}}^{-1}g}\,\d s
+	\\
+	&\gtrsim
+	\norm{z}{\X}^2
+	+\norm{g}{L^2(\mathbf{V}^\star)}^2.
+\end{align*}
+The triangle inequality and~\eqref{radau:eqn:qo_projection_stability} bound $w$ by
+\begin{align*}
+	\norm{w}{L^2(V)}
+	&\leq
+	\norm{w_v}{L^2(V)}
+	+\norm{A_{\mathbf{V}}^{-1}g}{L^2(V)}
+	\\
+	&\lesssim
+	\norm{z}{\X}+\norm{g}{L^2(\mathbf{V}^\star)}.
+\end{align*}
+Together with~\eqref{radau:eqn:qo_norming_test}, these estimates prove the inf--sup bound
+\begin{align}
+	\widetilde{b}((z,g),(v,w)) \gtrsim \big(\norm{z}{\X}+\norm{g}{L^2(\mathbf{V}^\star)} \big)\big(\norm{w}{L^2(V)} + \norm{v}{L^2(V)} \big).
+\end{align}
+The equivalent auxiliary formulation of~\eqref{radau:eqn:DWP3} seeks $(\widetilde{u}_\QQ,\widetilde{f}_\QQ)\in\X_0(\QQ)\times\PP k(\II;\mathbf{V}^\star)$ for $\QQ\in\{\QQ_\ell,\ldots,\QQ_{\ell+N+1}\}$ such that
+\begin{align*}
+	\widetilde{b}((\widetilde u_\QQ,\widetilde f_\QQ),(v,w))=\int_0^{\tend} \dual[]{F}{w} \ ds.
+\end{align*}
+Then $\widetilde{u}_\QQ+\chi$ solves~\eqref{radau:eqn:DWP3} and $\widetilde{f}_\QQ=\Pi^k_\II F$ restricted to $\mathbf{V}$.
+The nested trial and test spaces and uniform inf--sup stability permit application of~\cite[Lemma 9]{inst:Feischl}.
+With $\widetilde{f}_j\coloneqq\widetilde{f}_{\QQ_j}$, this proves that
+\begin{align*}
+	&\sum_{j=\ell}^{\ell+N}
+		\Big(\norm{\widetilde{u}_{j+1}-\widetilde{u}_j}{\X}^2 +\norm{\widetilde{f}_{j+1}-\widetilde{f}_j}{L^2(\mathbf{V}^\star)}^2\Big)
+		\\
+	&\qquad\leq
+		C_{\mathrm{qo}}(N)
+		\Big(
+		\norm{\widetilde{u}_{\ell+N+1}-\widetilde{u}_\ell}{\X}^2+ \norm{\widetilde{f}_{\ell+N+1}-\widetilde{f}_\ell}{L^2(\mathbf{V}^\star)}^2
+		\Big).
+\end{align*}
+The common lifting cancels in the solution differences, and its
+projected load cancels in the differences of the auxiliary data.
+Quasi-best approximation from~\Cref{radau:thm:quasi_best} and restriction of the data functionals to $\mathbf{V}$ imply that
+\begin{align*}
+	\sum_{j=\ell}^{\ell+N}
+		\norm{u_{j+1}-u_j}{\X}^2 &\leq C_{\mathrm{qo}}(N)
+		\Big(
+		\norm{u-u_\ell}{\X}^2+ \norm{\Pi^k_{\II_{\QQ_{\ell+N+1}}}f-\Pi^k_{\II_{\QQ_\ell}}f}{L^2(\mathbf{V}^\star)}^2
+		\Big)\\
+        &\leq C_{\mathrm{qo}}(N)
+		\Big(
+		\norm{u-u_\ell}{\X}^2+ \norm{\Pi^k_{\II_{\QQ_{\ell+N+1}}}f-\Pi^k_{\II_{\QQ_\ell}}f}{L^2(V^\star)}^2
+		\Big).
+\end{align*}
+Reliability from~\Cref{radau:thm:reliability_efficiency}, temporal projection stability, and the data approximation estimate used in~\eqref{radau:eqn:Radau_data_defect_bound} conclude the proof.
+\end{proof}

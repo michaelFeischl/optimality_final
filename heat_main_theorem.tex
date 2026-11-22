@@ -1,0 +1,87 @@
+\section{Optimality Theorem}\label{sec:optimality}
+
+\begin{theorem}[Instance optimality in space and time]\label{gen:instance}
+Let $\QQ_0$ be an admissible initial mesh of $(0,\tend]\times\Omega$
+and $I_1$ its first time slab. Suppose that
+\[
+ f\in L^2(0,\tend;L^2(\Omega)),\qquad
+ f|_I\in H^1(I;H^{-1}(\Omega))\quad(I\in\I_{\QQ_0}),\qquad
+ u_0\in\SS p_0(\T_{I_1}).
+\]
+Fix $p\ge1$, $k\ge2$, $m=\max\{2,6-k\}$ and the one-sided time
+grading and reverse CFL constants of Section~\ref{inst:section}.
+Use a common shape-regular spatial bisection forest and assume the
+uniform $H^1$ and $h^{-1}$-weighted $L^2$ stability of the spatial
+$L^2$ projectors on the meshes used in the estimates. The following
+spatial families are admissible.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item In dimension one, use midpoint bisection from a uniform
+      partition of an interval. The spatial trees constructed in the
+      coarsening step have neighboring lengths within a factor of two.
+      The comparison class includes ungraded spatial partitions.
+\item In dimension two, use conforming newest-vertex bisection of a
+      polygon with a compatibly labelled initial triangulation as in
+      Section~\ref{inst:section}.
+\item In dimension $n\ge3$, use a conforming tagged simplicial
+      bisection forest on a Lipschitz polyhedron. Assume that every
+      uniform generation of the common initial forest is conforming
+      and that the vertex stars satisfy the face-connectivity
+      hypothesis for Dirichlet localization in~\cite[Corollary~1]{sz:Veeser}.
+\end{enumerate}
+For $0<\theta\le1$ and $0<\mu<1$ there is a constant $K\ge1$ such
+that the following conclusions hold for $0<\lambda\le\mu/K$.
+Apply Algorithm~\ref{inst:algorithm} with bulk fraction $\theta$,
+fine reduction factor $\lambda$ and measured acceptance factor $\mu$.
+Every phase starting with $\eta_\ell=\eta(\QQ_\ell)>0$ terminates,
+and its accepted mesh satisfies $\eta_{\ell+1}\le\mu\eta_\ell$.
+There is a constant $C\ge1$ such that at every accepted level,
+including the initial level,
+\begin{equation}\label{gen:instance-eq}
+ \boxed{\displaystyle
+ \eta(\QQ_\ell)\le C
+   \inf_{\substack{Q\in\mathbb Q(\QQ_0)\\ C\#Q\le\#\QQ_\ell}}
+        \eta(Q).}
+\end{equation}
+Here $\#Q=\sum_{I\in\I_Q}\#\T_I$. In the notation of
+\eqref{inst:best}, the right-hand side is
+$C\sigma(\lfloor\#\QQ_\ell/C\rfloor)$, with
+$\inf\varnothing=+\infty$.
+The constants may depend on the fixed initial discretization, the
+domain, the polynomial degrees, the refinement family, the projection
+stability and the fixed admissibility and algorithm parameters. They
+are independent of the data, the refinement level and the number of
+slabs. No lower bound on $|I^+|/|I|$ is required.
+\end{theorem}
+
+\subsection*{Overview of the proof}
+Fix an accepted mesh with estimator $\eta_\ell>0$. On its nested
+refinements, D\"orfler marking reduces a fixed part of the squared
+estimator, up to the squared graph norm of the change in Galerkin
+solution. General quasi-orthogonality bounds the sum of these
+perturbations over a block of steps by a sublinear function of the
+block length times $\eta_\ell^2$. Consequently a uniformly bounded
+number of nested steps suffices to produce the fine mesh $F$.
+
+The coarsening argument compares the fine solution $u_F$ with the
+Galerkin solution on an arbitrary admissible competitor $Q$.
+Reliability controls their graph-norm distance by $\eta(F)+\eta(Q)$.
+The common coarsening of the two time partitions gives candidate
+intervals in the finite time tree of $F$. On this partition, spatial
+overlay and local polynomial approximation produce comparison trees
+of total size $O(\#Q)$. The temporal score controls the cost of
+joining local polynomials continuously. Its proof treats the spatial
+stiffness eigenmodes separately and uses the length of the shorter
+adjacent slab to weight the jump. The algorithm evaluates these jump
+costs using spatial gradient inner products.
+
+At price $\beta$, the conforming Binev searches compare the sum of
+spatial error and subdivision cost with that of the comparison trees.
+Minimizing over the time partitions gives a score bounded by a fixed
+multiple of $\eta(Q)^2+\eta(F)^2+\beta\#Q$. Conversely, three adjacent
+spatial cores supply a conforming space--time mesh on which the
+Galerkin estimator is controlled by the square root of the score
+and $\eta(F)$. Its prism count is controlled by the score divided by
+$\beta$. Thus a sufficiently accurate competitor within a fixed
+fraction of the current budget forces acceptance. At the first
+successful doubled budget, the preceding failure furnishes the lower
+bound on all smaller competitors in~\eqref{gen:instance-eq}.
