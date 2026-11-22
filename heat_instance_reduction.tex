@@ -1,13 +1,15 @@
 \begin{lemma}[Reduction by nested refinement]\label{inst:reduction}
-Under the hypotheses of Theorem~\ref{gen:instance}, let the nested loop
-in Algorithm~\ref{inst:algorithm} start at any admissible mesh
-$\QQ_j$ with estimator $\eta_j>0$. For $0<\lambda<1$, it reaches
-$\eta_{j+i}\le\lambda\eta_j$ for some $1\le i\le L_\lambda$.
+Under the hypotheses of Theorem~\ref{gen:instance}, let
+$F_0\preceq F_1\preceq\cdots$ be the meshes in one nested loop of
+Algorithm~\ref{inst:algorithm}, and set $\epsilon_i=\eta(F_i)$.
+If $\epsilon_0>0$, then for $0<\lambda<1$ the loop reaches
+$\epsilon_i\le\lambda\epsilon_0$ for some $1\le i\le L_\lambda$.
 The integer $L_\lambda$ depends only on $\lambda$, the marking
 fraction and the uniform constants of the Radau estimates.
 \end{lemma}
 \begin{proof}
-Write $E_i=\eta_i^2$ and $D_i=\norm{u_{i+1}-u_i}{\X}$.
+Write $E_i=\epsilon_i^2$ and
+$D_i=\norm{u_{F_{i+1}}-u_{F_i}}{\X}$.
 Apply the stability and reduction estimates of
 Theorems~\ref{radau:thm:temporal_stability_reduction}
 and~\ref{radau:thm:spatial_stability_reduction}

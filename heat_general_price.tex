@@ -74,7 +74,9 @@ On one finite spatial forest let $E(G)$ denote the sum of the
 nonnegative leaf errors \eqref{gen:finite-weight} and let $W(G)$ be
 the root count plus the number of executed patches. Run the search
 without a cap to the first prefix $G$ with maximum priority at most
-$\beta$. For every comparison forest $S$ in the same finite forest,
+$\beta$. For every reachable comparison forest $S$ in the same
+finite forest, with the same roots and with conformity (and
+two-to-one grading in dimension one),
 \begin{equation}\label{gen:price-bfv}
  \beta(W(G)-W(S))\le E(S),\qquad
  E(G)+\beta W(G)\le(2+\Lambda)(E(S)+\beta W(S)).
@@ -137,7 +139,7 @@ since every retained interval has its full stopping prefix.
 
 \subsection{Proof of instance optimality}
 \begin{proof}[Proof of Theorem~\ref{gen:instance}]
-Choose $K\ge1$ with $A(2/K^2+1/K)\le1/(4D^2)$ and $D/K\le1/2$.
+Choose $K>1$ with $A(2/K^2+1/K)\le1/(4D^2)$ and $D/K\le1/2$.
 Take $\lambda\le\mu/K$. At a positive estimator level set
 $\tau=\mu\eta_\ell$. Lemma~\ref{inst:reduction} gives $F$ with
 $\eta(F)\le\tau/K$ in at most $L_\lambda$ nested steps.

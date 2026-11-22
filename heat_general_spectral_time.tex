@@ -26,8 +26,9 @@ $\|z\|_{X_{I},W}^2=\|z\|_{L^2(I;V)}^2+
 \int_I\|\partial_tz(t)\|_{*,W}^2\,dt$ for functions with values in $W$.
 Write
 $u_F=\sum_j g_j\phi_j$, where every $g_j$ is a continuous scalar function
-in $H^1(0,t_{\mathrm{end}})$. On every possible time interval $I$
-put $b_I=\Pi_I^ku_F=\sum_j b_{I,j}\phi_j$. Define
+in $H^1(0,t_{\mathrm{end}})$. On a candidate time interval $I$,
+the temporal projection from \eqref{gen:practical-weights} has the
+expansion $b_I=\Pi_I^ku_F=\sum_j b_{I,j}\phi_j$. Define
 \begin{align}
  E_F(I)&=\|u_F-b_I\|_{X_I,W}^2,\nonumber\\
  J_F(I,I')&=\sum_{j:\,\lambda_j\min\{|I|,|I'|\}\ge1}
@@ -45,7 +46,7 @@ All these quantities can be prepared without knowing which of the
 possible intervals occur in the final partition. The construction uses
 only the spatial stiffness and mass matrices and the moments of $u_F$.
 
-\begin{theorem}\label{gen:spectral-pairs}
+\begin{theorem}[Continuous temporal approximation]\label{gen:spectral-pairs}
 Let the temporal degree be positive and let
 $|I_{i+1}|\le\Const{grad}|I_i|$. Uniformly in the partition, $F$,
 the dimension of $W$, and its generalized eigenvalues,
@@ -156,12 +157,13 @@ $V^*$ stability by duality. Applying it to a competitor with
 coefficients in $V$ proves the last assertion.
 \end{proof}
 
-\begin{lemma}\label{gen:temporal-score}
+\begin{lemma}[Comparison and realization of the temporal score]\label{gen:temporal-score}
 For every admissible mesh $Q$ with time partition $\mathcal I$,
 \[
  T_F(\mathcal I)^{1/2}\lesssim\eta(Q)+\eta(F).
 \]
-Conversely, on every one-sided graded partition $\mathcal I$ there
+Conversely, on every one-sided graded refinement $\mathcal I$ of
+the initial time partition $\I_0$ there
 exists a continuous $w$, piecewise in $\PP k(I;V)$, with $w(0)=u_0$
 and $D_{\mathcal I}(w)\lesssim T_F(\mathcal I)^{1/2}+\eta(F)$,
 where $D_{\mathcal I}$ is as in Lemma~\ref{gen:sp-transfer}.
@@ -180,8 +182,8 @@ $L^2(I;V)$ contraction of $\Pi_I^k$ give
 The same argument applies at zero. Each interval occurs at most
 twice in the trace estimate. Reliability on $F,Q$ proves the first bound.
 
-For the converse let $X_I$ denote the broken graph norm without an
-initial term. Subtracting an antiderivative of $\Pi_I^{k-1}u_F'$
+For the converse use the local graph norm $X_I$ defined at the
+start of Section~\ref{sec:main-proof}. Subtracting an antiderivative of $\Pi_I^{k-1}u_F'$
 and using $H^1$-seminorm stability of $\Pi_I^k$ yields
 $\|(u_F-b_I)'\|_{L^2(I;V^*)}\lesssim\|B_Iu_F'\|_{L^2(I;V^*)}$.
 For the exact solution $B_Iu'=B_If-A B_Iu$, with
@@ -193,10 +195,12 @@ $\|B_If\|_{L^2(I;V^*)}\lesssim d(I)^{1/2}$. Thus
  \lesssim\|u_F-u\|_{X_I}+d(I)^{1/2}
                        +\|B_I\nabla u_F\|_{I\times\Omega}.
 \]
-The two quantities $\|u_F-b_I\|_{L^2(I;V)}$ and
-$\|(1-R_I)b_I\|_{L^2(I;V)}$ are also bounded by
-$C\|B_I\nabla u_F\|_{I\times\Omega}$, by polynomial reproduction
-and boundedness of $R_I$ on $\PP k$. Every spectral interface term
+Polynomial reproduction and boundedness of $R_I$ on $\PP k$ also give
+\[
+ \|u_F-b_I\|_{L^2(I;V)}+\|(1-R_I)b_I\|_{L^2(I;V)}
+ \lesssim\|B_I\nabla u_F\|_{I\times\Omega}.
+\]
+Every spectral interface term
 in \eqref{gen:spectral-weights} is bounded by its counterpart in
 \eqref{gen:practical-weights}, by orthogonality in $V$.
 Summation, reliability on $F$ and \eqref{gen:spectral-lift} now

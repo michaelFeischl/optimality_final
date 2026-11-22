@@ -1,13 +1,13 @@
 \subsection{Realization on conforming spatial meshes}\label{gen:spatial-menu}
-Let $I_i=(t_{i-1},t_i]$, $s_i=|I_i|$, and $S(M)=\SS p_0(M)$.
+Let $I_i=(t_{i-1},t_i]$ and $s_i=|I_i|$.
 Consider any path obeying the time grading and any spatial cores
 $M_i\succeq G_{I_i}$. Form $U$ by \eqref{gen:sp-overlay}.
 Both $U_i$ and $U_{i+1}$ refine $M_i\vee M_{i+1}$. Consequently the
 reduced mesh on $I_i$ refines $M_i$, also at the final endpoint.
 This gives reverse CFL on $U$ with the original constant. All spatial
 partitions are conforming. We verify that $U$ is reachable through
-admissible intermediate meshes. Let $G(s)$ be the uniform floor
-with cutoff $\Const{rCFL}s$, so $G_I=G(|I|/\Const{grad})$.
+admissible intermediate meshes. Recall the uniform floors
+$G(s)$ and $G_I=G(|I|/\Const{grad})$ from Section~\ref{inst:section}.
 At stage $j$ truncate the target temporal forest at generation $j$ on
 every initial root. The successor-to-predecessor ratio in this truncation is at
 most $\Const{grad}$. Indeed, on either side of a truncated interface
@@ -98,7 +98,7 @@ $\|(1-R_{I_i})\nabla w\|_{I_i\times\Omega}+d(I_i)^{1/2}+C A_i$
 by stability of the Radau interpolant on temporal polynomials.
 On each physical spatial cell, both its size and the reduced size
 are bounded by the size of its containing element of $M_i$.
-The contraction of $E_{I_i}$ in \eqref{inst:space-ind} therefore
+The contraction of $\mathcal E_{I_i}$ in \eqref{inst:space-ind} therefore
 bounds the spatial part squared by
 \begin{equation}\label{gen:sp-broken-res}
  \sum_{T\in M_i}\bigg(h_T^2\|f-b_i'+\Delta b_i\|_{I_i\times T}^2+
