@@ -73,11 +73,14 @@ def planar_operations():
     )
 
 
-def adaptive_results(cap, theta=.5, reduction=.65, acceptance=.82, final_profile=None):
+def adaptive_results(cap, theta=.5, reduction=.65, acceptance=.82, final_profile=None,
+                     accepted_mesh=None):
     initial = uniform_path(INITIAL_GENERATION, 0)
     levels = optimal(initial, planar_operations(), theta=theta,
                      reduction=reduction, acceptance=acceptance)
     for state in levels:
+        if accepted_mesh:
+            accepted_mesh(state.level, state.mesh, state.solution)
         finished = prism_count(state.mesh) >= cap or state.eta_squared == 0
         if finished and final_profile:
             final_profile(state.mesh, state.solution)
@@ -108,9 +111,22 @@ def main():
     parser.add_argument('--sequence',choices=('uniform','adaptive','both'),default='both')
     parser.add_argument('--csv',type=Path,required=True)
     parser.add_argument('--profile',type=Path,help='Write the last accepted adaptive slab profile.')
+    parser.add_argument('--mesh-dir', type=Path,
+                        help='Export accepted mesh connectivity for the 3D figures.')
+    parser.add_argument('--mesh-levels', type=int, nargs='+', default=[2, 4],
+                        help='Accepted levels to export (default: 2 4).')
     args = parser.parse_args()
     if args.max_prisms < len(uniform_cells(INITIAL_GENERATION)):
         parser.error('The initial mesh already has 24 prisms.')
+    if args.mesh_dir:
+        from planar_mesh_snapshot import write_snapshot
+        args.mesh_dir.mkdir(parents=True, exist_ok=True)
+
+    def save_mesh(level, path, solution):
+        if args.mesh_dir and level in args.mesh_levels:
+            write_snapshot(args.mesh_dir / f'constant_mesh_level_{level:02d}.npz',
+                           path, level, solution.eta)
+
     with args.csv.open('w', newline='') as stream:
         writer = csv.DictWriter(stream,fieldnames=FIELDS)
         writer.writeheader()
@@ -119,7 +135,8 @@ def main():
         for method in ('adaptive','uniform'):
             if args.sequence not in ('both',method):
                 continue
-            rows = adaptive_results(cap,final_profile=profile) if method=='adaptive' else uniform_results(cap)
+            rows = adaptive_results(cap, final_profile=profile, accepted_mesh=save_mesh) \
+                if method=='adaptive' else uniform_results(cap)
             for row in rows:
                 writer.writerow(row)
                 stream.flush()

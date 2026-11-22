@@ -3,5 +3,7 @@
 __pycache__/
 *.pyc
 out/
-# Keep the figure even when the containing repository ignores PDF files.
-!output/planar/constant_mixed_rates.pdf
+# Keep the paper's figures and connectivity snapshots.
+!output/planar/*.pdf
+!output/planar/*.png
+!output/planar/meshes/*.npz

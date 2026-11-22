@@ -143,8 +143,8 @@ error measure matters in this example.
 On the final adaptive mesh the time steps range from $4^{-8}$ to
 $4^{-1}$. The first slab has $40554$ triangles and the last has
 $1412$. In total $92.1\%$ of the prisms lie in $(0,1/64]$.
-Figure~\ref{gen:fig-constant} shows how the spatial mesh changes as
-the solution moves away from the initial layer.
+Figure~\ref{gen:fig-constant} shows the estimator comparison and the
+final slab profile.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{output/planar/constant_mixed_rates.pdf}
@@ -156,6 +156,44 @@ count on each of the $25$ final slabs. Marks on the time axis denote
 slab endpoints.}
 \label{gen:fig-constant}
 \end{figure}
+
+Figures~\ref{gen:fig-spacetime-meshes} and~\ref{gen:fig-mesh-slices}
+show the actual triangle connectivity at accepted levels two and
+four, with $632$ and $5764$ prisms, respectively. We use these
+intermediate levels so that individual cells remain visible.
+The three-dimensional views extrude each spatial triangle over its
+time slab. A common stretched time coordinate separates the thin
+initial layers; the axis labels give physical time. The detailed
+slab views show the strong boundary refinement near $t=0$ caused by
+the incompatible initial and Dirichlet data. Farther from zero the
+meshes become coarser, with local refinement around the reentrant
+corner. At level four, the four displayed slabs have $1250$, $222$,
+$184$, and $94$ triangles.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{output/planar/constant_spacetime_meshes.pdf}
+\caption{Three-dimensional views of two accepted space--time meshes
+for the constant-data example. The exterior prism faces and end caps
+are shown; interior faces are hidden. Both panels use the same
+display coordinate $z=\log(1+t/t_*)/\log(1+1/t_*)$ with
+$t_*=1/1024$, and the ticks indicate physical time. Color encodes
+the spatial bisection level $g$, for which a triangle has area
+$2^{-g-1}$; darker cells are finer.}
+\label{gen:fig-spacetime-meshes}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{output/planar/constant_mesh_slices.pdf}
+\caption{Selected slabs of the $5764$-prism mesh: the initial layer,
+two intermediate times, and the final slab. Every spatial triangle
+is shown. The panels use the same spatial scale and color scale;
+their time thicknesses are enlarged to a common display height.
+The interval labels state the actual slab endpoints.}
+\label{gen:fig-mesh-slices}
+\end{figure}
+
 The generator \path{implementation/example_planar_constant.py} writes
 the computed estimators, moment errors, and intermediate refinement
 counts to \path{output/planar/constant_mixed.csv}. The final slab
@@ -163,6 +201,14 @@ profile is in \path{output/planar/constant_final_slabs.csv}.
 The plotting script \path{implementation/plot_planar_constant.py}
 reads these two files and produces
 \path{output/planar/constant_mixed_rates.pdf}.
+With \texttt{--mesh-dir}, the generator also exports vertex
+coordinates, triangle connectivity, and slab endpoints at the
+selected accepted levels. The supplied snapshots are in
+\path{output/planar/meshes/}. The script
+\path{implementation/plot_planar_meshes.py} reads them and produces
+the two mesh figures, without rerunning the Galerkin solves.
 All paths are relative to the paper directory. From that directory,
-\texttt{make plots} redraws the figure from the supplied data, and
-\texttt{make reproduce} reruns the experiment and redraws the figure.
+\texttt{make plots} redraws all figures from the supplied data, and
+\texttt{make reproduce} reruns the experiment and redraws them.
+The smaller target \texttt{make mesh-data} recomputes only the
+accepted levels needed for the mesh figures.
