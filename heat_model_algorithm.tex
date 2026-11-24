@@ -17,7 +17,7 @@ $v\in V$ at almost every time. We use
 $\|u\|_{\X}^2=\|\partial_tu\|_{L^2(V^*)}^2+
 \|u\|_{L^2(V)}^2+\|u(0)\|_H^2$.
 Here $V^*=H^{-1}(\Omega)$ is the dual of $V$ in its gradient norm.
-We write $\PP q(T)$ for spatial polynomials of total degree at most
+Given a domain $T$, we write $\PP q(T)$ for spatial polynomials of total degree at most
 $q$, and $\PP q(I;Z)$ for degree-at-most-$q$ temporal polynomials
 with coefficients in a Hilbert space $Z$. The symbols $\lesssim$
 and $\simeq$ allow constants depending on the fixed data of the
@@ -26,15 +26,12 @@ discretization, but not on refinement levels or local mesh sizes.
 Fix polynomial degrees $p\ge1$, $k\ge2$ and set $m=\max\{2,6-k\}$.
 The initial mesh $\QQ_0$ consists of a partition $\I_0$ of $(0,\tend]$
 and one spatial triangulation per time interval. All its spatial
-triangulations belong to a common tagged bisection forest. In one
+triangulations are created by bisection starting from a given spatial initial mesh. In one
 dimension the forest is obtained by midpoint bisection of a uniform
-partition of an interval. In the plane we use conforming newest-vertex
+partition of an interval. In for $d\geq 2$, we use conforming newest-vertex
 bisection (NVB) with the matching initial labeling
-of~\cite{inst:Stevenson,inst:BFV}. In higher dimensions we require
-each uniform bisection generation of the tagged forest to be
-conforming and the elements in each vertex star to be connected
-through faces containing that vertex. We assume uniform shape
-regularity. Each temporal subdivision replaces one interval by $m$
+of~\cite{inst:Stevenson,inst:BFV} and its higher dimensional analoges which come with uniform shape regularity.
+Each temporal subdivision replaces one interval by $m$
 equal children. The children inherit the parent's spatial mesh,
 which may be refined independently on each child.
 

@@ -66,37 +66,7 @@ initial layer in both space and time.
 \end{abstract}
 
 \section{Introduction}\label{sec:introduction}
-For a parabolic problem the spatial resolution required near the initial
-time can differ substantially from that required later. A mesh of time
-slabs with a separate conforming spatial triangulation on each slab can
-accommodate this change. Choosing the time partition also changes the
-cost of spatial refinement. Splitting a slab copies its entire spatial
-mesh, while coarsening two neighboring spatial meshes changes the
-finite element space available for their common trace. A comparison
-of adaptive discretizations must account for both effects.
-
-We consider the Radau method defined in Section~\ref{inst:section} and count the total
-number of space--time prisms. Given an admissible mesh $\QQ$,
-let $\eta(\QQ)$ be the residual estimator computed with its own
-Galerkin solution. We seek a sequence $\QQ_\ell$ for which
-$\eta(\QQ_\ell)\le C\eta(\QQ)$ whenever
-$C\#\QQ\le\#\QQ_\ell$. The competing mesh may choose its time
-partition and the spatial mesh of every slab independently, subject to
-the same admissibility conditions. The comparison is made on the
-meshes accepted after coarsening.
-
-The algorithm combines the refinement and coarsening principle
-of~\cite{inst:BDD} with tree approximation~\cite{inst:BD} and the
-conforming necessary-patch algorithm of~\cite{inst:BFV}. Between
-coarsenings, the Radau estimator reduction estimates and general
-quasi-orthogonality give a finer Galerkin solution at a prescribed
-relative accuracy. Its spatial gradients supply local approximation
-errors for the tree searches. Its time dependence supplies a cost
-for each time interval and each pair of consecutive intervals. The
-pair cost measures the error incurred when the two local polynomial
-approximations must share a trace. These quantities permit a joint
-choice of the time partition and spatial meshes using a single price
-for a spatial subdivision.
+TBD
 
 Section~\ref{inst:section} defines the discretization, estimator and
 algorithm. Section~\ref{sec:optimality} states the main result and
