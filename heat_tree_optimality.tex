@@ -41,9 +41,8 @@
 \def\tend{{t_{\rm end}}}
 \def\eps{\varepsilon}
 %\usepackage{ulem} 
-\title{Instance optimality of adaptive space--time Radau discretizations
-with tree coarsening}
-\author{}
+\title{Instance optimality of a space- and time-adaptive Radau method}
+\author{Michael Feischl, Benedikt Gr\"a\ss le, David Niederkofler}
 \date{}
 \hypersetup{pdftitle={Instance optimality of adaptive space-time Radau discretizations with tree coarsening}}
 \begin{document}
@@ -501,27 +500,25 @@ $N$ the uniform value is
 
 
 Figure~\ref{gen:fig-constant} shows the estimator comparison and the
-final slab profile.
+final slab profile. Figures~\ref{gen:fig-spacetime-meshes} and~\ref{gen:fig-mesh-slices}
+show the actual generated meshes.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{output/planar/constant_mixed_rates.pdf}
-\caption{Constant data on the L-shaped domain. The left panel shows
+\caption{$u_0=1$: The left panel shows
 the augmented Radau estimator for the accepted meshes and the best
-affordable uniform product. The dashed line fits the uniform envelope
-on log--log axes at matched adaptive budgets. The dotted $N^{-1/4}$
-line guides the adaptive rate. The right panel gives the triangle count
+affordable uniform meshes. The right panel gives the triangle count
 on each of the $25$ final slabs. Marks on the time axis denote slab
 endpoints.}
 \label{gen:fig-constant}
 \end{figure}
 
-Figures~\ref{gen:fig-spacetime-meshes} and~\ref{gen:fig-mesh-slices}
-show the actual generated meshes.
+
 
 \begin{figure}[p]
 \centering
 \includegraphics[width=\linewidth]{output/planar/constant_spacetime_meshes.pdf}
-\caption{Three-dimensional views of two accepted space--time meshes
+\caption{$u_0=1$: Three-dimensional views of two accepted space--time meshes
 for the constant-data example. The exterior prism faces and end caps
 are shown; interior faces are hidden. Color encodes
 the spatial bisection level, darker cells are finer.}
@@ -531,7 +528,7 @@ the spatial bisection level, darker cells are finer.}
 \begin{figure}[p]
 \centering
 \includegraphics[width=\linewidth]{output/planar/constant_mesh_slices.pdf}
-\caption{Selected slabs of the $5764$-prism mesh: the initial layer,
+\caption{$u_0=1$: Selected slabs of the $5764$-prism mesh: the initial layer,
 two intermediate times, and the final slab. Every spatial triangle
 is shown.}
 \label{gen:fig-mesh-slices}
@@ -546,10 +543,9 @@ show the generated meshes at accepted levels two and four.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{output/planar_zero_initial/constant_mixed_rates.pdf}
-\caption{Zero initial data on the L-shaped domain. In the left panel,
-the staircase is the best affordable uniform product, and the dashed
-line fits its envelope on log--log axes at matched adaptive budgets.
-The dotted $N^{-1/2}$ line is a guide for the adaptive curve.
+\caption{$u_0=0$: The left panel shows
+the augmented Radau estimator for the accepted meshes and the best
+affordable uniform meshes.
 The right panel shows the triangle count on each of the $13$ final
 slabs, with marks at their endpoints.}
 \label{gen:fig-zero-rates}
@@ -559,7 +555,7 @@ slabs, with marks at their endpoints.}
 \begin{figure}[p]
 \centering
 \includegraphics[width=\linewidth]{output/planar_zero_initial/constant_spacetime_meshes.pdf}
-\caption{Space--time meshes for $u_0=0$ at accepted levels two and
+\caption{$u_0=0$: Space--time meshes at accepted levels two and
 four, with $420$ and $1892$ prisms, respectively. The color scale
 shows the spatial bisection level.}
 \label{gen:fig-zero-spacetime-meshes}
@@ -568,7 +564,7 @@ shows the spatial bisection level.}
 \begin{figure}[p]
 \centering
 \includegraphics[width=\linewidth]{output/planar_zero_initial/constant_mesh_slices.pdf}
-\caption{Four slabs of the $1892$-prism mesh for $u_0=0$: the first,
+\caption{$u_0=0$: Four slabs of the $1892$-prism mesh: the first,
 second, fifth, and last. Every spatial triangle is shown.}
 \label{gen:fig-zero-mesh-slices}
 \end{figure}
