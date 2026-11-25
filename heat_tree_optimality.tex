@@ -357,7 +357,7 @@ reduction factors $0<\lambda<\mu<1$.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Optimality theorem}\label{sec:optimality}
-
+We state the main theorem of the work.
 \begin{theorem}[Instance optimality in space and time]\label{gen:instance}
 Let $\QQ_0$ be an admissible initial mesh of $(0,\tend]\times\Omega$
 and $I_1$ its first time slab. Suppose that
@@ -368,26 +368,7 @@ and $I_1$ its first time slab. Suppose that
 \]
 Fix $p\ge1$, $k\ge2$, $m=\max\{2,6-k\}$ and the one-sided time
 grading and reverse CFL constants of Section~\ref{inst:section}.
-Use a common shape-regular spatial bisection forest and assume the
-uniform $H^1$ and $h^{-1}$-weighted $L^2$ stability of the spatial
-$L^2$ projectors on the meshes used in the estimates. The following
-spatial families are admissible.
-\begin{enumerate}[label=\textnormal{(\roman*)}]
-\item For $n=1$, use midpoint bisection from a uniform partition of
-      the spatial interval.
-      Preserve a fixed ratio bound on neighboring spatial cell lengths
-      in nested refinement and use two-to-one grading in the spatial search.
-      The comparison class includes ungraded spatial meshes.
-\item In dimension two, use conforming newest-vertex bisection (NVB) of a
-      polygon with a compatibly labelled initial triangulation as in
-      Section~\ref{inst:section}.
-\item In dimension $n\ge3$, use a conforming tagged simplicial
-      bisection forest on a Lipschitz polyhedron. Assume that every
-      uniform generation of the common initial forest is conforming
-      and that the vertex stars satisfy the face-connectivity
-      hypothesis for Dirichlet localization in~\cite[Corollary~1]{sz:Veeser}.
-\end{enumerate}
-For $0<\theta\le1$ and $0<\mu<1$ there is a constant $K>1$ such
+Und the previous assumptions and for $0<\theta\le1$, $0<\mu<1$ there is a constant $K>1$ such
 that the following conclusions hold for $0<\lambda\le\mu/K$.
 Apply Algorithm~\ref{inst:algorithm} with bulk fraction $\theta$,
 fine reduction factor $\lambda$ and measured acceptance factor $\mu$.
@@ -408,51 +389,48 @@ The constants may depend on the fixed initial discretization, the
 domain, the polynomial degrees, the refinement family, the projection
 stability and the fixed admissibility and algorithm parameters. They
 are independent of the data, the refinement level and the number of
-slabs. No lower bound on $|I^+|/|I|$ is required.
+slabs.
 \end{theorem}
 
 \subsection{Overview of the proof}\label{sec:proof-overview}
-The familiar refinement--coarsening strategy has two tasks: obtain a
-sufficiently accurate discrete function, and represent it on a mesh
-whose size can be compared with an arbitrary competitor. Here the
-representation must choose both the time partition and a different
-conforming spatial mesh on each slab. Continuity at slab endpoints
-couples those choices. We describe the estimates that make the two
-tasks compatible with this coupling.
+The algorithm follows broadly the familiar refine and coarsen strategy first proposed in
+~\cite{inst:BDD} for the Poisson equation.
+
+We use  the new ideas for quasi-orthogonality in time dependent problems~\cite{inst:Feischl} to show that a fixed number of refinements reduce the error estimator by a given factor. Then, we use a modification of the conforming version of Binev's tree coarsening~\cite{inst:BFV} to coarsen the space-time mesh and to make sure
+its size is minimal up to a constant factor.
 
 \paragraph{A nested phase, restarted after each coarsening.}
 Fix an accepted mesh $\QQ_\ell$ and write
 $\F_0=\QQ_\ell\preceq \F_1\preceq\cdots$ for the temporary refinement
-sequence, $v_j=u_{\F_j}$, and $\epsilon_j=\eta(\F_j)$.
+sequence, $v_j=u_{\F_j}$.
 Spatial marking refines both a marked cell and its reduced endpoint
 cell; refining only the former would leave part of the endpoint
 indicator unchanged. The resulting spatial contraction factor is
 $2^{-1/(2n)}$, while temporal subdivision gives $m^{-1}$.
 D\"orfler marking and the perturbation estimates yield
 \[
- \epsilon_{j+1}^2\le a\epsilon_j^2+
+ \eta_{j+1}^2\le a\eta_j^2+
  B\|v_{j+1}-v_j\|_\X^2,\qquad 0<a<1.
 \]
 We use the following precise form of relaxed quasi-orthogonality:
 \begin{equation}\label{overview:qo}
  \sum_{j=s}^{s+L-1}\|v_{j+1}-v_j\|_\X^2
- \le C_{\rm qo}(L-1)\epsilon_s^2,\qquad
+ \le C_{\rm qo}(L-1)\eta_s^2,\qquad
  C_{\rm qo}(L-1)\lesssim L^{1-\delta},\quad\delta>0.
 \end{equation}
 The constant may grow with the block length, but it grows sublinearly.
 Summing the estimator recurrence therefore gives
 \[
- \min_{1\le i\le L}\epsilon_{s+i}^2
- \le \frac{a+B C_{\rm qo}(L-1)}{(1-a)L}\epsilon_s^2.
+ \min_{1\le i\le L}\eta_{s+i}^2
+ \le \frac{a+B C_{\rm qo}(L-1)}{(1-a)L}\eta_s^2.
 \]
 A fixed number $L_\lambda$ of steps thus suffices to reach
 $\eta(\F)\le\lambda\eta(\QQ_\ell)$
-(Lemma~\ref{inst:reduction}). This only concerns the nested phase;
-the accepted meshes need not be nested. After coarsening we restart
-from the newly computed Galerkin solution. The argument requires no
+(Lemma~\ref{inst:reduction}). The argument requires no
 minimal-cardinality marking and works for every $0<\theta\le1$.
 
 \paragraph{The Radau modifications behind quasi-orthogonality.}
+We repeat the arguments of~\cite{TBD} for completeness.
 Two features prevent a direct application of a fixed-form Galerkin
 argument. The collocation test space changes its temporal shape when
 a slab is split, and the discrete load uses the mesh-dependent
@@ -477,78 +455,16 @@ $u_0$ only needs to be resolved on that first initial slab.
 These steps give \eqref{overview:qo} in the full parabolic graph norm.
 
 \paragraph{The precise conforming Binev search.}
-On a candidate time interval $I$, the search starts from the uniform
-floor $\T_I^{\mathrm{floor}}$ and uses the nonnegative, subadditive squared errors
-$\widehat e_I(T)$ in \eqref{gen:finite-weight}.
-It is the necessary-patch version of Binev coarsening
-\cite{inst:BFV}, with a price stopping rule. A leaf is selected by
-its penalized priority
-$\mathfrak p(T)=(\nu(T)+1/\widehat e_I(T))^{-1}$.
-One step executes a single conforming patch necessary for subdividing
-the selected leaf. That patch can consist of blocking neighbors,
-so the selected leaf can survive the step. Its penalty still
-increases by $1/\widehat e_I(T)$, and children inherit the penalties
-of their respective parents. This distinction is essential in the
-comparison argument.
+The coarsening strategy is quite standard, apart from the fact that we need to make sure that changing meshes through time does not lead to large derivatives. Therefore, we include the time-interface terms in the coarsening search. 
+Spatial coarsening considers the projections $\Pi_I^ku_{\F}$, which need not be continuous of time interfaces. 
+By controling the temporal jumps of those projections, we can also control the quality of the continuous temporal approximation and thus obtain a quasi-optimal coarsend space-time mesh.
 
-The cost $W$ counts the roots plus executed patches, whereas the
-paper's complexity counts spatial leaves. Bounded patch cardinality
-$\Lambda$ gives $W\le\#\T\le\Lambda W$. At the first prefix $\T_I^{\mathrm{core}}$
-whose maximum priority is at most $\beta$, the comparison we need is
-\begin{equation}\label{overview:price}
- \widehat E_I(\T_I^{\mathrm{core}})+\beta W(\T_I^{\mathrm{core}})
- \le(2+\Lambda)\bigl(\widehat E_I(\T')+\beta W(\T')\bigr)
-\end{equation}
-for every reachable comparison mesh $\T'$ with the same roots.
-Lemma~\ref{proof:price-bfv} proves this directly, including
-$\beta(W(\T_I^{\mathrm{core}})-W(\T'))\le\widehat E_I(\T')$.
-It is a comparison of error plus cost at one common price; no
-allocation of a separate error tolerance to each slab is prescribed.
-
-The finite weights require a further modification. A nonpolynomial
-load can have positive projection error even on leaves of the fine
-spatial mesh. We omit those contributions from the search weights,
-retaining only errors at internal fine-tree nodes. The search then
-stays in a finite overlay forest $\T_I^{\mathrm{ov}}$. Lemma~\ref{gen:finite-space}
-shows that the total omitted error on any selected tiling is at most
-$\eta_x(\F)^2$. This is why restricting the search to finite data
-preserves the comparison with arbitrary meshes.
-
-\paragraph{Coupling time intervals and spatial cores.}
-Independent temporal projections $\Pi_I^ku_{\F}$ need not share
-traces. The score $T_{\F}$ therefore combines the local high-order
-remainder $L_{\F}(I)$ with the adjacent-interval cost
-\[
- K_{\F}(I,J)=\min\{|I|,|J|\}\|\Pi_I^k u_{\F}(t)-\Pi_J^k u_{\F}(t)\|_V^2,
- \qquad t=\sup I=\inf J,
-\]
-and an analogous initial-trace term. The spectral proof in
-Theorem~\ref{gen:spectral-pairs} explains the shorter-interval
-weight: modes with $\lambda_j\min\{|I|,|J|\}\ge1$ need an explicit
-jump penalty, while the broken derivative error controls the
-remaining modes. The forward grading permits stable trace
-corrections when a sequence of short intervals meets a long one.
-The algorithm evaluates the resulting score through gradient
-products and temporal moments; it does not compute eigenvectors.
-
-At a fixed price, the temporal choice is a shortest path with node
-costs $L_{\F}(I)+\widehat E_I(\T_I^{\mathrm{core}})+\beta W_I$ and edge costs $K_{\F}(I,J)$.
-For its spatial realization we take
-$\T_i^{\mathcal U}=\T_{i-1}^{\mathrm{core}}\vee \T_i^{\mathrm{core}}\vee \T_{i+1}^{\mathrm{core}}$.
-Both sides of the interface then contain $\T_i^{\mathrm{core}}\vee \T_{i+1}^{\mathrm{core}}$, which
-allows a common projected trace. The floors enforce reverse CFL,
-and $\#\mathcal U\le3\sum_i\#\T_i^{\mathrm{core}}$. Lemmas~\ref{gen:temporal-score}
-and~\ref{gen:sp-transfer} transfer the score to the estimator of the
-new Galerkin solution. This proof uses local residual estimates on
-the spatial cores; it does not assume a uniformly efficient
-estimator on all possible reduced endpoint meshes.
-
-\paragraph{From an arbitrary competitor to the budget test.}
-A competitor $\QQ_{\mathrm{cmp}}$ can refine time more deeply than $\F$ in some regions
-and less deeply in others. Its time partition need not be a tiling
-by nodes of the search forest. The common coarsening
-$\mathcal I_{\QQ_{\mathrm{cmp}}}\LCC\mathcal I_{\F}$ is such a tiling and preserves the
-forward grading. Overlaying the competitor's spatial meshes and
+\paragraph{Proof of instance optimality.}
+This, again, is rather standard.
+A competitor space-time mesh $\QQ_{\mathrm{cmp}}$ can refine time more deeply than $\F$ in some regions
+and less deeply in others. Its time partition need not be compatible with $\F$ at all. The common coarsening
+$\mathcal I_{\QQ_{\mathrm{cmp}}}\LCC\mathcal I_{\F}$ is such a compatible tiling and preserves the
+forward grading condition. Overlaying the competitor's spatial meshes and
 then intersecting with the finite search forests gives comparison
 cores with total cost $O(\#\QQ_{\mathrm{cmp}})$ and squared error controlled by
 $\eta(\QQ_{\mathrm{cmp}})^2+\eta(\F)^2$.
@@ -2022,14 +1938,14 @@ the sum of these squared slab norms equals its squared global graph norm.
 \begin{lemma}[Reduction by nested refinement]\label{inst:reduction}
 Under the hypotheses of Theorem~\ref{gen:instance}, let
 $\F_0\preceq \F_1\preceq\cdots$ be the meshes in one nested loop of
-Algorithm~\ref{inst:algorithm}, and set $\epsilon_i=\eta(\F_i)$.
-If $\epsilon_0>0$, then for $0<\lambda<1$ the loop reaches
-$\epsilon_i\le\lambda\epsilon_0$ for some $1\le i\le L_\lambda$.
+Algorithm~\ref{inst:algorithm}, and set $\eta_i=\eta(\F_i)$.
+If $\eta_0>0$, then for $0<\lambda<1$ the loop reaches
+$\eta_i\le\lambda\eta_0$ for some $1\le i\le L_\lambda$.
 The integer $L_\lambda$ depends only on $\lambda$, the marking
 fraction and the uniform constants of the Radau estimates.
 \end{lemma}
 \begin{proof}
-Write $E_i=\epsilon_i^2$ and
+Write $E_i=\eta_i^2$ and
 $D_i=\norm{u_{\F_{i+1}}-u_{\F_i}}{\X}$.
 Apply the stability and reduction estimates of
 Theorems~\ref{radau:thm:temporal_stability_reduction}
