@@ -37,7 +37,6 @@
 
 \input{newcommands}
 \newcommand{\W}[1]{{\color{blue}#1}}
-\def\MM{\mathcal{M}}
 \def\II{\mathcal{I}}
 \def\tend{{t_{\rm end}}}
 \def\eps{\varepsilon}
@@ -119,7 +118,7 @@ At the right endpoint of $I$, set $\T_I^+=\T_I\LCC\T_{I^+}$,
 where $I^+$ is the successor and $\LCC$ denotes largest common
 coarsening. On the last slab put $\T_I^+=\T_I$. We write
 $\T\vee \T'$ for the coarsest common refinement of two spatial meshes.
-The order $\T\preceq T'$ means that $\T'$ refines $T$; we use the
+The order $\T\preceq \T'$ means that $\T'$ refines $T$; we use the
 same convention for space--time meshes and temporal partitions.
 For fixed $\Const{grad}\ge1$ and $\Const{rCFL}>0$ require
 \begin{equation}\label{model:admissible}
@@ -132,7 +131,7 @@ for its admissible refinements by the stated subdivisions with
 conforming spatial meshes and \eqref{model:admissible}. 
 For any admissible $\QQ$, define $\mathbb Q(\QQ)$ in the same way
 with $\QQ$ as the starting mesh.
-Given an error estimator $eta$ (see next section), we measure the best attainable estimator at a prism budget $N$ by
+Given an error estimator $\eta$ (see next section), we measure the best attainable estimator at a prism budget $N$ by
 \begin{equation}\label{inst:best}
  \sigma(N)=\inf\{\eta(\QQ):\QQ\in\mathbb Q(\QQ_0),\ \#\QQ\le N\},
  \qquad \inf\varnothing=+\infty .
@@ -140,18 +139,20 @@ Given an error estimator $eta$ (see next section), we measure the best attainabl
 
 \subsection{Radau solution and error estimators}
 Let $S(\T)=\SS p_0(\T)=V\cap\{v:v|_T\in\PP p(T),\ T\in \T\}$ and
-let $P_M$ be the spatial $L^2$ projection onto $S(\T)$. With
-$h_M|_T=|T|^{1/n}$ we assume the uniform estimates
+let $P_\T$ be the spatial $L^2$ projection onto $S(\T)$. With
+$h_\T|_T=|T|^{1/n}$ we assume the uniform estimates
 \begin{equation}\label{model:projectors}
- \|h_M^{-1}P_Mv\|_H\le C_{\rm stb}\|h_M^{-1}v\|_H\quad(v\in H),
- \qquad \|P_Mv\|_V\le C_{\rm stb}\|v\|_V\quad(v\in V)
+ \|h_\T^{-1}P_\T v\|_H\le C_{\rm stb}\|h_\T^{-1}v\|_H\quad(v\in H),
+ \qquad \|P_\T v\|_V\le C_{\rm stb}\|v\|_V\quad(v\in V)
 \end{equation}
 on the meshes on which these projectors are used: the algorithm's
 slab and reduced endpoint meshes, its spatial cores, and the
-auxiliary overlays in the proof. Reliability on a comparison mesh
-does not require these projection estimates.
+auxiliary overlays in the proof. We note that for a wide range of polynomial degrees and spatial dimensions, this has been proved
+in~\cite{TBD}.
+
+
 Assume $f\in L^2(H)$ and $f|_I\in H^1(I;V^*)$ for every
-$I\in\I_0$. The optimality theorem assumes $u_0\in S(\T_{I_1^0})$,
+$I\in\I_0$. The optimality theorem below assumes $u_0\in S(\T_{I_1^0})$,
 where $I_1^0$ is the first initial slab.
 
 On $I=(a,b]$ let $r_1<\cdots<r_k=b$ denote the right Radau nodes,
@@ -185,10 +186,10 @@ choice of the unit normal. Define the indicators by
  \nonumber\\
  \eta_t(I)^2&=\|(1-R_I)\nabla u_\QQ\|_{I\times\Omega}^2+d(I),
  \label{inst:time-ind}\\
- \eta_x(Q)^2&=h^2\|r\|_Q^2+(H_Q^2-h^2)\|\mathcal E_Ir\|_Q^2
+ \eta_x(Q)^2&=|T|^{2/n}\|r\|_Q^2+(|T^+|^{2/n}-|T|^{2/n})\|\mathcal E_Ir\|_Q^2
  \nonumber\\
  &\quad+\sum_{L\subset\partial T\cap\Omega}
-  \big(h\|j_L\|_{I\times L}^2+(H_Q-h)\|\mathcal E_Ij_L\|_{I\times L}^2\big).
+  \big(|T|^{1/n}\|j_L\|_{I\times L}^2+(|T^+|^{1/n}-|T|^{1/n})\|\mathcal E_Ij_L\|_{I\times L}^2\big).
  \label{inst:space-ind}
 \end{align}
 The sum runs over interior faces of $T$. The global estimator is
@@ -197,17 +198,11 @@ $\eta(\QQ)^2=\sum_{I\in\I_\QQ}\eta_t(I)^2+
 the square root of the sum of their squared local contributions;
 in particular $\eta_x(\QQ)$ and $\eta_t(\I_\QQ)$ have this meaning.
 In dimension one, face integrals use counting measure on interior
-vertices. The endpoint projection satisfies
-\[
- \|\mathcal E_I g\|_I^2=\|(1-\Pi_I^k)g\|_I^2+
- \frac{|I|}{(k+1)^2}|(\Pi_I^k g)(b)|^2.
-\]
-This identity is proved in
-\eqref{radau:eqn:endpoint_projection_identity}.
+vertices. 
 
 \subsection{Nested refinement}
-Fix a conforming uniform spatial generation $G_*$ refining all
-initial slab meshes, and let $G(s)$ be its first conforming uniform
+Fix a conforming uniform spatial generation $\T_*^{\mathrm{unif}}$ refining all
+initial slab meshes, and let $\T^{\mathrm{floor}}(s)$ be its first conforming uniform
 refinement with maximal squared diameter at most $\Const{rCFL}s$.
 Uniform generations are taken at bounded generation gaps.
 In dimension one, fix $\rho_0\ge2$ bounding both ratios of the
@@ -237,9 +232,9 @@ preserve the bound $\rho_0$.
 On the last slab only $I$ is involved.
 \item Carry the resulting spatial meshes onto the proposed time
 children. Enforce the second inequality of \eqref{model:admissible}.
-For example, using the uniform floors $G(s)$ defined above, overlay
-the mesh of each proposed slab $J$ with $G(|J|)$ and with
-$G(|J^-|)$ if it has a predecessor $J^-$. Both sides of each
+For example, using the uniform floors $\T^{\mathrm{floor}}(s)$ defined above, overlay
+the mesh of each proposed slab $J$ with $\T^{\mathrm{floor}}(|J|)$ and with
+$\T^{\mathrm{floor}}(|J^-|)$ if it has a predecessor $J^-$. Both sides of each
 interface then contain the left slab's required floor. If spatial
 closure precedes temporal subdivision, give the parent the finest
 of the floors requested on its children before subdividing it.
@@ -251,36 +246,36 @@ the reduction estimate. Refining a time slab alone leaves its
 inherited spatial elements available for later spatial refinement.
 
 \subsection{Conforming Binev coarsening}
-Let $F$ be the mesh at the end of one nested refinement phase,
-and let $u_F$ denote its Radau solution. The candidate time
+Let $\F$ be the mesh at the end of one nested refinement phase,
+and let $u_{\F}$ denote its Radau solution. The candidate time
 intervals are all nodes of its finite $m$-section forest, including
 the initial intervals. For each candidate $I$ set
-$G_I=G(|I|/\Const{grad})$. The leaves of $G_I$ are
+$\T_I^{\mathrm{floor}}=\T^{\mathrm{floor}}(|I|/\Const{grad})$. The leaves of $\T_I^{\mathrm{floor}}$ are
 the roots for the following spatial search.
 
 For $T$ in the spatial forest let $D_T$ and $\pi_T^p$ denote the
 $L^2(T)$-orthogonal projectors onto $\nabla\PP p(T)$ and $\PP p(T)$,
 respectively, acting pointwise in time. For any time node $I$ put
 \begin{equation}\label{gen:sp-weight}
- e_I(T)=\|(1-D_T)\nabla u_F\|_{I\times T}^2
+ e_I(T)=\|(1-D_T)\nabla u_{\F}\|_{I\times T}^2
        +|T|^{2/n}\|(1-\pi_T^p)f\|_{I\times T}^2,
  \qquad E_I(\T)=\sum_{T\in \T}e_I(T).
 \end{equation}
-If $F_J$ is the spatial mesh on a fine time leaf $J$, the squared
+If $\T_J^{\F}$ is the spatial mesh on a fine time leaf $J$, the squared
 local errors and leaf sums used by the search are
 \begin{equation}\label{gen:finite-weight}
  \widehat e_I(T)=\!
- \sum_{\substack{J\in\I_F,\ J\subseteq I\\
-                   T\text{ internal in the spatial tree of }F_J}}
+ \sum_{\substack{J\in\I_{\F},\ J\subseteq I\\
+                   T\text{ internal in the spatial tree of }\T_J^{\F}}}
  e_J(T),\qquad
  \widehat E_I(\T)=\sum_{T\in \T}\widehat e_I(T).
 \end{equation}
-Here $T$ is internal when it has been bisected in forming $F_J$.
+Here $T$ is internal when it has been bisected in forming $\T_J^{\F}$.
 An empty sum has value zero.
 
 For a budget $B$ and price $\beta>0$, discard $I$ immediately if
-$\#G_I>B$. Otherwise start its local tree at $G_I$ with cost
-$W=\#G_I$ and penalty $\nu(T)=0$ on its leaves.
+$\#\T_I^{\mathrm{floor}}>B$. Otherwise start its local tree at $\T_I^{\mathrm{floor}}$ with cost
+$W=\#\T_I^{\mathrm{floor}}$ and penalty $\nu(T)=0$ on its leaves.
 For a leaf $T$ use the modified priority
 \begin{equation}\label{inst:priority}
  \mathfrak p(T)=\big(\nu(T)+1/\widehat e_I(T)\big)^{-1}
@@ -308,38 +303,38 @@ $W>B$, suspend the search before changing any penalty or mesh and
 discard the time node for this budget. Let $\Lambda$ bound the
 number of cells in a patch. Since each bisection adds one leaf,
 $W\le\#\T\le\Lambda W$ at every prefix. On every retained node store
-the stopping mesh $M_I$, its cost $W_I$ and its leaf sum. Fix an
+the stopping mesh $\T_I^{\mathrm{core}}$, its cost $W_I$ and its leaf sum. Fix an
 order for ties. Searches can resume from their existing prefixes
 when the budget is doubled and the price decreases.
 
-For a time node put $b_I=\Pi_I^k u_F$. Define the local and
+For a time node put $b_I=\Pi_I^k u_{\F}$. Define the local and
 interface contributions, with $t=\sup I=\inf J$, by
 \begin{align}
- L_F(I)&=\|(1-\Pi_I^{k-1})\nabla u_F\|_{I\times\Omega}^2+d(I),
+ L_{\F}(I)&=\|(1-\Pi_I^{k-1})\nabla u_{\F}\|_{I\times\Omega}^2+d(I),
  \nonumber\\
- K_F(I,J)&=\min(|I|,|J|)\|b_I(t)-b_J(t)\|_V^2,
+ K_{\F}(I,J)&=\min(|I|,|J|)\|b_I(t)-b_J(t)\|_V^2,
  \nonumber\\
- K_F(0,I)&=|I|\|u_0-b_I(0)\|_V^2\quad(\inf I=0).
+ K_{\F}(0,I)&=|I|\|u_0-b_I(0)\|_V^2\quad(\inf I=0).
  \label{gen:practical-weights}
 \end{align}
 For a tiling $\mathcal I=(I_1,\ldots,I_r)$ of $(0,\tend]$ by
 retained time nodes in consecutive order with
 $|I_{i+1}|\le\Const{grad}|I_i|$, minimize
 \begin{align}
- T_F(\mathcal I)&=K_F(0,I_1)+\sum_{i=1}^r L_F(I_i)
-                    +\sum_{i=1}^{r-1}K_F(I_i,I_{i+1}),\nonumber\\
- \Phi_\beta(\mathcal I)&=T_F(\mathcal I)
-          +\sum_{i=1}^r\big(\widehat E_{I_i}(M_{I_i})+\beta W_{I_i}\big).
+ T_{\F}(\mathcal I)&=K_{\F}(0,I_1)+\sum_{i=1}^r L_{\F}(I_i)
+                    +\sum_{i=1}^{r-1}K_{\F}(I_i,I_{i+1}),\nonumber\\
+ \Phi_\beta(\mathcal I)&=T_{\F}(\mathcal I)
+          +\sum_{i=1}^r\big(\widehat E_{I_i}(\T_{I_i}^{\mathrm{core}})+\beta W_{I_i}\big).
  \label{gen:price-path}
 \end{align}
 Use value $+\infty$ if there is no tiling. The minimum is a
 shortest path in the graph with one vertex per retained interval
 and one directed edge per admissible successor. On a minimizing
-path write $M_i=M_{I_i}$ and set $M_0=M_1$, $M_{r+1}=M_r$.
+path write $\T_i^{\mathrm{core}}=\T_{I_i}^{\mathrm{core}}$ and set $\T_0^{\mathrm{core}}=\T_1^{\mathrm{core}}$, $\T_{r+1}^{\mathrm{core}}=\T_r^{\mathrm{core}}$.
 The candidate mesh is
 \begin{equation}\label{gen:sp-overlay}
- U_i=M_{i-1}\vee M_i\vee M_{i+1},\qquad
- U=\{I_i\times T:1\le i\le r,\ T\in U_i\}.
+ \T_i^{\mathcal U}=\T_{i-1}^{\mathrm{core}}\vee \T_i^{\mathrm{core}}\vee \T_{i+1}^{\mathrm{core}},\qquad
+ \mathcal U=\{I_i\times T:1\le i\le r,\ T\in \T_i^{\mathcal U}\}.
 \end{equation}
 
 \begin{algorithm}[ht]
@@ -350,18 +345,18 @@ The candidate mesh is
 reduction factors $0<\lambda<\mu<1$.
 \State Solve on $\QQ_0$ and compute $\eta_0=\eta(\QQ_0)$.
 \For{$\ell=0,1,\dots$ while $\eta_\ell>0$}
- \State Set $F=\QQ_\ell$. While $\eta(F)>\lambda\eta_\ell$,
+ \State Set $\F=\QQ_\ell$. While $\eta(\F)>\lambda\eta_\ell$,
  mark by \eqref{inst:bulk}, apply nested refinement, solve and
- recompute $\eta(F)$.
+ recompute $\eta(\F)$.
  \State Set $\tau=\mu\eta_\ell$ and $B=\#\QQ_0$. Form the time
- forest and local weights from this $F$.
+ forest and local weights from this $\F$.
  \Repeat
   \State Set $\beta=\tau^2/B$. Grow the conforming Binev trees
   for this price and cap $B$. Minimize \eqref{gen:price-path}.
   \State If the minimum is at most $\tau^2$, form
-  $U$ by \eqref{gen:sp-overlay}, solve and compute $\eta(U)$.
-  \State If such a mesh satisfies $\eta(U)\le\tau$, accept
-  $\QQ_{\ell+1}=U$ and set $\eta_{\ell+1}=\eta(U)$.
+  $\mathcal U$ by \eqref{gen:sp-overlay}, solve and compute $\eta(\mathcal U)$.
+  \State If such a mesh satisfies $\eta(\mathcal U)\le\tau$, accept
+  $\QQ_{\ell+1}=\mathcal U$ and set $\eta_{\ell+1}=\eta(\mathcal U)$.
   Otherwise double $B$.
  \Until{a mesh has been accepted}
 \EndFor
@@ -418,13 +413,12 @@ including the initial level,
 \begin{equation}\label{gen:instance-eq}
  \boxed{\displaystyle
  \eta(\QQ_\ell)\le C
-   \inf_{\substack{Q\in\mathbb Q(\QQ_0)\\ C\#Q\le\#\QQ_\ell}}
-        \eta(Q).}
+   \inf_{\substack{\QQ_{\mathrm{cmp}}\in\mathbb Q(\QQ_0)\\ C\#\QQ_{\mathrm{cmp}}\le\#\QQ_\ell}}
+        \eta(\QQ_{\mathrm{cmp}}).}
 \end{equation}
-Here $\#Q=\sum_{I\in\I_Q}\#\T_I$. In the notation of
-\eqref{inst:best}, the right-hand side is
-$C\sigma(\lfloor\#\QQ_\ell/C\rfloor)$, with
-$\inf\varnothing=+\infty$.
+Here $\#\QQ_{\mathrm{cmp}}=\sum_{I\in\I_{\QQ_{\mathrm{cmp}}}}\#\T_I$ is the prism count.
+By \eqref{inst:best}, the right-hand side equals
+$C\sigma(\lfloor\#\QQ_\ell/C\rfloor)$ with $\inf\varnothing=+\infty$.
 The constants may depend on the fixed initial discretization, the
 domain, the polynomial degrees, the refinement family, the projection
 stability and the fixed admissibility and algorithm parameters. They
@@ -443,8 +437,8 @@ tasks compatible with this coupling.
 
 \paragraph{A nested phase, restarted after each coarsening.}
 Fix an accepted mesh $\QQ_\ell$ and write
-$F_0=\QQ_\ell\preceq F_1\preceq\cdots$ for the temporary refinement
-sequence, $v_j=u_{F_j}$, and $\epsilon_j=\eta(F_j)$.
+$\F_0=\QQ_\ell\preceq \F_1\preceq\cdots$ for the temporary refinement
+sequence, $v_j=u_{\F_j}$, and $\epsilon_j=\eta(\F_j)$.
 Spatial marking refines both a marked cell and its reduced endpoint
 cell; refining only the former would leave part of the endpoint
 indicator unchanged. The resulting spatial contraction factor is
@@ -467,7 +461,7 @@ Summing the estimator recurrence therefore gives
  \le \frac{a+B C_{\rm qo}(L-1)}{(1-a)L}\epsilon_s^2.
 \]
 A fixed number $L_\lambda$ of steps thus suffices to reach
-$\eta(F)\le\lambda\eta(\QQ_\ell)$
+$\eta(\F)\le\lambda\eta(\QQ_\ell)$
 (Lemma~\ref{inst:reduction}). This only concerns the nested phase;
 the accepted meshes need not be nested. After coarsening we restart
 from the newly computed Galerkin solution. The argument requires no
@@ -499,7 +493,7 @@ These steps give \eqref{overview:qo} in the full parabolic graph norm.
 
 \paragraph{The precise conforming Binev search.}
 On a candidate time interval $I$, the search starts from the uniform
-floor $G_I$ and uses the nonnegative, subadditive squared errors
+floor $\T_I^{\mathrm{floor}}$ and uses the nonnegative, subadditive squared errors
 $\widehat e_I(T)$ in \eqref{gen:finite-weight}.
 It is the necessary-patch version of Binev coarsening
 \cite{inst:BFV}, with a price stopping rule. A leaf is selected by
@@ -514,15 +508,15 @@ comparison argument.
 
 The cost $W$ counts the roots plus executed patches, whereas the
 paper's complexity counts spatial leaves. Bounded patch cardinality
-$\Lambda$ gives $W\le\#\T\le\Lambda W$. At the first prefix $M_I$
+$\Lambda$ gives $W\le\#\T\le\Lambda W$. At the first prefix $\T_I^{\mathrm{core}}$
 whose maximum priority is at most $\beta$, the comparison we need is
 \begin{equation}\label{overview:price}
- \widehat E_I(M_I)+\beta W(M_I)
- \le(2+\Lambda)\bigl(\widehat E_I(S)+\beta W(S)\bigr)
+ \widehat E_I(\T_I^{\mathrm{core}})+\beta W(\T_I^{\mathrm{core}})
+ \le(2+\Lambda)\bigl(\widehat E_I(\T')+\beta W(\T')\bigr)
 \end{equation}
-for every reachable comparison mesh $S$ with the same roots.
+for every reachable comparison mesh $\T'$ with the same roots.
 Lemma~\ref{proof:price-bfv} proves this directly, including
-$\beta(W(M_I)-W(S))\le\widehat E_I(S)$.
+$\beta(W(\T_I^{\mathrm{core}})-W(\T'))\le\widehat E_I(\T')$.
 It is a comparison of error plus cost at one common price; no
 allocation of a separate error tolerance to each slab is prescribed.
 
@@ -530,17 +524,17 @@ The finite weights require a further modification. A nonpolynomial
 load can have positive projection error even on leaves of the fine
 spatial mesh. We omit those contributions from the search weights,
 retaining only errors at internal fine-tree nodes. The search then
-stays in a finite overlay forest $H_I$. Lemma~\ref{gen:finite-space}
+stays in a finite overlay forest $\T_I^{\mathrm{ov}}$. Lemma~\ref{gen:finite-space}
 shows that the total omitted error on any selected tiling is at most
-$\eta_x(F)^2$. This is why restricting the search to finite data
+$\eta_x(\F)^2$. This is why restricting the search to finite data
 preserves the comparison with arbitrary meshes.
 
 \paragraph{Coupling time intervals and spatial cores.}
-Independent temporal projections $b_I=\Pi_I^ku_F$ need not share
-traces. The score $T_F$ therefore combines the local high-order
-remainder $L_F(I)$ with the adjacent-interval cost
+Independent temporal projections $b_I=\Pi_I^ku_{\F}$ need not share
+traces. The score $T_{\F}$ therefore combines the local high-order
+remainder $L_{\F}(I)$ with the adjacent-interval cost
 \[
- K_F(I,J)=\min\{|I|,|J|\}\|b_I(t)-b_J(t)\|_V^2,
+ K_{\F}(I,J)=\min\{|I|,|J|\}\|b_I(t)-b_J(t)\|_V^2,
  \qquad t=\sup I=\inf J,
 \]
 and an analogous initial-trace term. The spectral proof in
@@ -553,43 +547,43 @@ The algorithm evaluates the resulting score through gradient
 products and temporal moments; it does not compute eigenvectors.
 
 At a fixed price, the temporal choice is a shortest path with node
-costs $L_F(I)+\widehat E_I(M_I)+\beta W_I$ and edge costs $K_F(I,J)$.
+costs $L_{\F}(I)+\widehat E_I(\T_I^{\mathrm{core}})+\beta W_I$ and edge costs $K_{\F}(I,J)$.
 For its spatial realization we take
-$U_i=M_{i-1}\vee M_i\vee M_{i+1}$.
-Both sides of the interface then contain $M_i\vee M_{i+1}$, which
+$\T_i^{\mathcal U}=\T_{i-1}^{\mathrm{core}}\vee \T_i^{\mathrm{core}}\vee \T_{i+1}^{\mathrm{core}}$.
+Both sides of the interface then contain $\T_i^{\mathrm{core}}\vee \T_{i+1}^{\mathrm{core}}$, which
 allows a common projected trace. The floors enforce reverse CFL,
-and $\#U\le3\sum_i\#M_i$. Lemmas~\ref{gen:temporal-score}
+and $\#\mathcal U\le3\sum_i\#\T_i^{\mathrm{core}}$. Lemmas~\ref{gen:temporal-score}
 and~\ref{gen:sp-transfer} transfer the score to the estimator of the
 new Galerkin solution. This proof uses local residual estimates on
 the spatial cores; it does not assume a uniformly efficient
 estimator on all possible reduced endpoint meshes.
 
 \paragraph{From an arbitrary competitor to the budget test.}
-A competitor $Q$ can refine time more deeply than $F$ in some regions
+A competitor $\QQ_{\mathrm{cmp}}$ can refine time more deeply than $\F$ in some regions
 and less deeply in others. Its time partition need not be a tiling
 by nodes of the search forest. The common coarsening
-$\mathcal I_Q\LCC\mathcal I_F$ is such a tiling and preserves the
+$\mathcal I_{\QQ_{\mathrm{cmp}}}\LCC\mathcal I_{\F}$ is such a tiling and preserves the
 forward grading. Overlaying the competitor's spatial meshes and
 then intersecting with the finite search forests gives comparison
-cores with total cost $O(\#Q)$ and squared error controlled by
-$\eta(Q)^2+\eta(F)^2$. In dimension one, a linear-cost graded
-completion supplies these cores even when $Q$ is ungraded.
+cores with total cost $O(\#\QQ_{\mathrm{cmp}})$ and squared error controlled by
+$\eta(\QQ_{\mathrm{cmp}})^2+\eta(\F)^2$. In dimension one, a linear-cost graded
+completion supplies these cores even when $\QQ_{\mathrm{cmp}}$ is ungraded.
 These are the comparison constructions in
 Lemmas~\ref{gen:time-meet} and~\ref{gen:finite-space}.
 
 Together with \eqref{overview:price}, they yield constants $A,D$
 such that a comparison path has score at most
-$A(\eta(Q)^2+\eta(F)^2+\beta\#Q)$, whereas a retained path realizes
+$A(\eta(\QQ_{\mathrm{cmp}})^2+\eta(\F)^2+\beta\#\QQ_{\mathrm{cmp}})$, whereas a retained path realizes
 \[
- \eta(U)\le D\bigl(\Phi_\beta^{1/2}+\eta(F)\bigr),\qquad
- \#U\le3\Lambda\Phi_\beta/\beta.
+ \eta(\mathcal U)\le D\bigl(\Phi_\beta^{1/2}+\eta(\F)\bigr),\qquad
+ \#\mathcal U\le3\Lambda\Phi_\beta/\beta.
 \]
 Set $\tau=\mu\eta(\QQ_\ell)$ and $\beta=\tau^2/B$.
 For a sufficiently large fixed $K$, a competitor with
-$\#Q\le B/K$ and $\eta(Q)\le\tau/K$ forces acceptance, provided
-$\eta(F)\le\tau/K$. Its score also ensures that none of its local
+$\#\QQ_{\mathrm{cmp}}\le B/K$ and $\eta(\QQ_{\mathrm{cmp}})\le\tau/K$ forces acceptance, provided
+$\eta(\F)\le\tau/K$. Its score also ensures that none of its local
 searches is lost to the cap $B$. The algorithm nevertheless checks
-$\eta(U)\le\tau$ by solving on $U$.
+$\eta(\mathcal U)\le\tau$ by solving on $\mathcal U$.
 If acceptance first occurs at a doubled budget $B$, failure at
 $B/2$ excludes every sufficiently accurate competitor of size
 $B/(2K)$. Since the accepted mesh has at most $3\Lambda B$ prisms,
@@ -604,16 +598,16 @@ Let $\Omega=(-1,1)^2\setminus([0,1)\times(-1,0])$ and $\tend=1$.
 We set $f=1$ and $u_0=1$ and impose homogeneous Dirichlet data on
 $(0,1]\times\partial\Omega$.
 The initial value belongs to $L^2(\Omega)$. On a mesh $\QQ$,
-write $\T$ for the triangulation on its first slab and $P_M$ for the
+write $\T$ for the triangulation on its first slab and $P_\T$ for the
 spatial $L^2$ projection onto $\SS 1_0(\T)$. We prescribe
-$u_{\QQ}(0)=P_M1$ by the consistent mass matrix. We use degree $p=1$
+$u_{\QQ}(0)=P_\T1$ by the consistent mass matrix. We use degree $p=1$
 in space and $k=2$ in time. At an interface the right Radau value
 belongs to the common spatial space of the two slabs and supplies
 the incoming value on the next slab. We measure
 \begin{equation}\label{gen:eta-aug}
  \eta_{\rm aug}(\QQ)^2
  = \sum_{I\in\I_{\QQ}}\eta_t(I)^2
-   +\sum_{Q\in\QQ}\eta_x(Q)^2+\|1-P_M1\|_{L^2(\Omega)}^2 .
+   +\sum_{Q\in\QQ}\eta_x(Q)^2+\|1-P_\T1\|_{L^2(\Omega)}^2 .
 \end{equation}
 The first two terms are given by
 \eqref{inst:time-ind}--\eqref{inst:space-ind}, including the endpoint
@@ -623,12 +617,12 @@ of Theorem~\ref{gen:instance}.
 
 For completeness, on each fixed mesh the augmented estimator controls
 the graph-norm error. Let $v$ solve the continuous heat equation with
-load $1$ and initial value $P_M1$. Its Galerkin solution is $u_\QQ$.
+load $1$ and initial value $P_\T1$. Its Galerkin solution is $u_\QQ$.
 The reliability and efficiency bounds of
 Theorem~\ref{radau:thm:reliability_efficiency} apply to
 $v-u_\QQ$, with zero load oscillations. Heat stability gives
-$\|u-v\|_{\X}\lesssim\|1-P_M1\|_{L^2(\Omega)}$, and trace continuity
-gives $\|1-P_M1\|_{L^2(\Omega)}\lesssim\|u-u_\QQ\|_{\X}$.
+$\|u-v\|_{\X}\lesssim\|1-P_\T1\|_{L^2(\Omega)}$, and trace continuity
+gives $\|1-P_\T1\|_{L^2(\Omega)}\lesssim\|u-u_\QQ\|_{\X}$.
 The triangle inequality in both directions yields
 $\|u-u_\QQ\|_{\X}\lesssim\eta_{\rm aug}(\QQ)
 \lesssim\|u-u_\QQ\|_{\X}$ with the mesh dependence of the efficiency
@@ -650,10 +644,10 @@ $|T|\big(\sum_i d_i^2+(\sum_i d_i)^2\big)/12$. At its minimum the
 free values are $-m_T/(4-m_T)$ and the prescribed values are one.
 For a conforming triangulation $\T$ this gives
 \[
- \sum_{T\in \T}e_0(T)\le\|1-P_M1\|_{L^2(\Omega)}^2
+ \sum_{T\in \T}e_0(T)\le\|1-P_\T1\|_{L^2(\Omega)}^2
        \le \tfrac32\sum_{T\in \T}e_0(T).
 \]
-The lower bound follows by restricting $P_M1$ to the elements. For
+The lower bound follows by restricting $P_\T1$ to the elements. For
 the upper bound choose the continuous affine finite element function
 with nodal values one at interior vertices and zero at boundary
 vertices. Its squared error on $T$ is $|T|m_T(m_T+1)/12\le3e_0(T)/2$.
@@ -671,7 +665,7 @@ quarters its slab. Each spatial mark requests a newest-vertex
 bisection with conforming closure. We use $\Const{grad}=4$ and
 $\Const{rCFL}=128$. D\"orfler marking with $\theta=1/2$ pools the
 squared time indicators per slab and the squared spatial indicators
-per prism, adding $\|1-P_M1\|_{L^2(T)}^2$ to each first-slab spatial
+per prism, adding $\|1-P_\T1\|_{L^2(T)}^2$ to each first-slab spatial
 indicator. We apply Algorithm~\ref{inst:algorithm} to the augmented estimator
 with the additional initial-data term in the tree scores. The
 fine-mesh and acceptance tolerances are $0.65\eta_{\rm aug}(\QQ_\ell)$
@@ -1922,8 +1916,8 @@ belongs to every trial space in the chain. Set
 $f^\chi=f-(\partial_t+A)\chi$. The subtracted term is polynomial of
 degree at most one on each initial slab, so every temporal
 projection $\Pi_\mathcal I^k$ reproduces it.
-Let $M_*$ be the least common refinement of all spatial meshes in
-$\mathcal P_{\ell+N+1}$ and put $\mathbf V=S(M_*)$, endowed with the
+Let $\T_*$ be the least common refinement of all spatial meshes in
+$\mathcal P_{\ell+N+1}$ and put $\mathbf V=S(\T_*)$, endowed with the
 $V$ norm. Its dual $\mathbf V^*$ is equipped with the corresponding
 operator norm. It is fixed throughout this finite block of levels
 and contains every spatial trial and test coefficient occurring
@@ -2067,8 +2061,8 @@ the sum of these squared slab norms equals its squared global graph norm.
 \subsection{Reduction on nested meshes and comparison on a fixed mesh}
 \begin{lemma}[Reduction by nested refinement]\label{inst:reduction}
 Under the hypotheses of Theorem~\ref{gen:instance}, let
-$F_0\preceq F_1\preceq\cdots$ be the meshes in one nested loop of
-Algorithm~\ref{inst:algorithm}, and set $\epsilon_i=\eta(F_i)$.
+$\F_0\preceq \F_1\preceq\cdots$ be the meshes in one nested loop of
+Algorithm~\ref{inst:algorithm}, and set $\epsilon_i=\eta(\F_i)$.
 If $\epsilon_0>0$, then for $0<\lambda<1$ the loop reaches
 $\epsilon_i\le\lambda\epsilon_0$ for some $1\le i\le L_\lambda$.
 The integer $L_\lambda$ depends only on $\lambda$, the marking
@@ -2076,7 +2070,7 @@ fraction and the uniform constants of the Radau estimates.
 \end{lemma}
 \begin{proof}
 Write $E_i=\epsilon_i^2$ and
-$D_i=\norm{u_{F_{i+1}}-u_{F_i}}{\X}$.
+$D_i=\norm{u_{\F_{i+1}}-u_{\F_i}}{\X}$.
 Apply the stability and reduction estimates of
 Theorems~\ref{radau:thm:temporal_stability_reduction}
 and~\ref{radau:thm:spatial_stability_reduction}
@@ -2110,18 +2104,18 @@ Galerkin solution on its own nested refinement sequence.
 \end{proof}
 
 
-Let $P$ be admissible; in dimension one assume that its slab and
+Let $\mathcal P$ be admissible; in dimension one assume that its slab and
 reduced endpoint meshes have neighboring length ratios bounded by
 $\rho_0$. All algorithmic meshes to which we apply the following
-estimate have this property. Write $\eta(P;v)$ for the estimator in
+estimate have this property. Write $\eta(\mathcal P;v)$ for the estimator in
 \eqref{inst:time-ind}--\eqref{inst:space-ind} with trial field $v$
 and the original load. Its restriction to $I=(a,b]$ is denoted by
-$\eta_I(P;v)$. For the space $Y_I$ of slab polynomials with the
+$\eta_I(\mathcal P;v)$. For the space $Y_I$ of slab polynomials with the
 prescribed endpoint space, we use
 \begin{align}
  Y_I&=\{q\in\PP k(I;\SS p_0(\T_I)):
                       q(b)\in\SS p_0(\T_I^+)\},\nonumber\\
- |\eta_I(P;v)-\eta_I(P;z)|&\lesssim\|v-z\|_{X_I}
+ |\eta_I(\mathcal P;v)-\eta_I(\mathcal P;z)|&\lesssim\|v-z\|_{X_I}
                    \qquad (v,z\in Y_I).\label{proof:slab-perturb}
 \end{align}
 Indeed, by the reverse triangle inequality it suffices to bound the
@@ -2138,24 +2132,24 @@ proof of Theorem~\ref{radau:thm:spatial_stability_reduction}. By spatial
 duality and the temporal inverse inequality the second term is at most
 $C\|q'\|_{L^2(I;V^*)}\|q\|_{L^2(I;V)}$. This proves
 \eqref{proof:slab-perturb} without a condition at $a$.
-Consequently, for every conforming trial $v$ on $P$ with $v(0)=u_0$,
+Consequently, for every conforming trial $v$ on $\mathcal P$ with $v(0)=u_0$,
 \begin{equation}\label{proof:galerkin-transfer}
- \eta(P)\lesssim \eta(P;v)+\|u_F-v\|_{\X}+\eta(F).
+ \eta(\mathcal P)\lesssim \eta(\mathcal P;v)+\|u_{\F}-v\|_{\X}+\eta(\F).
 \end{equation}
-Indeed quasi-best approximation on $P$ and reliability on $F$
+Indeed quasi-best approximation on $\mathcal P$ and reliability on $\F$
 from Theorems~\ref{radau:thm:quasi_best}
 and~\ref{radau:thm:reliability_efficiency} give
-$\|u_P-v\|_{\X}\lesssim\|u-v\|_{\X}
-\lesssim\eta(F)+\|u_F-v\|_{\X}$. Apply
+$\|u_{\mathcal P}-v\|_{\X}\lesssim\|u-v\|_{\X}
+\lesssim\eta(\F)+\|u_{\F}-v\|_{\X}$. Apply
 \eqref{proof:slab-perturb} on the slabs and sum the squares.
 
 \subsection{Conforming forests and local spatial approximation}
 \label{inst:space-root}
-For $n\ge2$ let $\mathcal U_g$ be the full generation-$g$ spatial
+For $n\ge2$ let $\T_g$ be the full generation-$g$ spatial
 mesh. In the plane the matching condition propagates under uniform
 NVB. An interior untagged edge becomes tagged on both sides,
 and the two halves of a shared tagged edge are untagged on both
-sides. Thus each $\mathcal U_g$ is conforming. In higher dimension
+sides. Thus each $\T_g$ is conforming. In higher dimension
 this is the uniform-generation hypothesis of Theorem~\ref{gen:instance}.
 \begin{lemma}[Executable edge stars]\label{gen:highd-star}
 Under this hypothesis each spatial node belongs to a
@@ -2165,14 +2159,14 @@ $\Lambda$ members, where $\Lambda$ depends only on dimension and
 shape regularity.
 \end{lemma}
 \begin{proof}
-If $e$ is the refinement edge of a member of $\mathcal U_g$, then
-every simplex of $\mathcal U_g$ containing $e$ has refinement edge
+If $e$ is the refinement edge of a member of $\T_g$, then
+every simplex of $\T_g$ containing $e$ has refinement edge
 $e$. Indeed the midpoint of $e$ is a vertex of the conforming
-partition $\mathcal U_{g+1}$. Each simplex of $\mathcal U_g$
+partition $\T_{g+1}$. Each simplex of $\T_g$
 containing $e$ is bisected just once. Its subdivision must insert
 that vertex and hence must bisect $e$. Consequently no simplex at
 any greater uniform generation contains the whole of $e$. Write
-$P(g,e)$ for this edge star in $\mathcal U_g$. It contains at most
+$P(g,e)$ for this edge star in $\T_g$. It contains at most
 $\Lambda$ simplices, since at an endpoint of $e$ these simplices have
 disjoint solid-angle interiors and uniform shape regularity bounds
 each solid angle below.
@@ -2240,8 +2234,8 @@ Consequently the slab meshes generated by nested refinement, their
 reduced endpoint meshes, and the overlays used to realize a
 coarsening all retain the bounds required by the perturbation estimates.
 
-An ungraded dyadic interval partition $M$ has a graded refinement
-with at most $3\#M$ leaves. Add to the internal nodes of $M$ their
+An ungraded dyadic interval partition $\I$ has a graded refinement
+with at most $3\#\I$ leaves. Add to the internal nodes of $\I$ their
 immediate neighbors of the same generation whenever present in the
 uniform forest. The enlarged set is ancestor closed because parents
 of adjacent intervals coincide or are adjacent. If a remaining
@@ -2255,11 +2249,11 @@ most triples the number of internal nodes, proving the count.
 
 Recall that $\Lambda$ is the maximal patch cardinality. It equals one
 on intervals and is at most two in the plane. Each patch adds between
-one and $\Lambda$ leaves, whence $W\le\#M\le\Lambda W$.
-For a spatial mesh $M$ we also use the Dirichlet localization bound
+one and $\Lambda$ leaves, whence $W\le\#\T\le\Lambda W$.
+For a spatial mesh $\T$ we also use the Dirichlet localization bound
 \begin{equation}\label{inst:space-decouple}
- \inf_{v\in\SS p_0(M)}\|z-v\|_V^2
- \lesssim\sum_{T\in M}\|(1-D_T)\nabla z\|_{L^2(T)}^2
+ \inf_{v\in\SS p_0(\T)}\|z-v\|_V^2
+ \lesssim\sum_{T\in \T}\|(1-D_T)\nabla z\|_{L^2(T)}^2
                       \qquad(z\in V).
 \end{equation}
 For $n\ge2$ this is the Dirichlet localization theorem
@@ -2273,13 +2267,13 @@ the prescribed boundary values and attains the local sum.
 \subsection{Realization on conforming spatial meshes}\label{gen:spatial-menu}
 Let $I_i=(t_{i-1},t_i]$ and $s_i=|I_i|$.
 Consider any path obeying the time grading and any spatial cores
-$M_i\succeq G_{I_i}$. Form $U$ by \eqref{gen:sp-overlay}.
-Both $U_i$ and $U_{i+1}$ refine $M_i\vee M_{i+1}$. Consequently the
-reduced mesh on $I_i$ refines $M_i$, also at the final endpoint.
-This gives reverse CFL on $U$ with the original constant. All spatial
-partitions are conforming. We verify that $U$ is reachable through
+$\T_i^{\mathrm{core}}\succeq \T_{I_i}^{\mathrm{floor}}$. Form $\mathcal U$ by \eqref{gen:sp-overlay}.
+Both $\T_i^{\mathcal U}$ and $\T_{i+1}^{\mathcal U}$ refine $\T_i^{\mathrm{core}}\vee \T_{i+1}^{\mathrm{core}}$. Consequently the
+reduced mesh on $I_i$ refines $\T_i^{\mathrm{core}}$, also at the final endpoint.
+This gives reverse CFL on $\mathcal U$ with the original constant. All spatial
+partitions are conforming. We verify that $\mathcal U$ is reachable through
 admissible intermediate meshes. Recall the uniform floors
-$G(s)$ and $G_I=G(|I|/\Const{grad})$ from Section~\ref{inst:section}.
+$\T^{\mathrm{floor}}(s)$ and $\T_I^{\mathrm{floor}}=\T^{\mathrm{floor}}(|I|/\Const{grad})$ from Section~\ref{inst:section}.
 At stage $j$ truncate the target temporal forest at generation $j$ on
 every initial root. The successor-to-predecessor ratio in this truncation is at
 most $\Const{grad}$. Indeed, on either side of a truncated interface
@@ -2290,7 +2284,7 @@ root the second ratio is one, and across initial roots it satisfies
 initial admissibility.
 
 On each stage slab $J$, retain all previously inherited uniform floors
-and add $G(|J|)$ and $G(|J^-|)$, omitting the predecessor term at
+and add $\T^{\mathrm{floor}}(|J|)$ and $\T^{\mathrm{floor}}(|J^-|)$, omitting the predecessor term at
 zero. At each interface both sides now contain the left slab's floor.
 These meshes start by a spatial refinement of the initial slabs and
 advance by temporal subdivision with spatial refinement. Even if
@@ -2303,38 +2297,38 @@ Every floor so inherited on a target leaf $I_i$ has argument at least
 $s_i/\Const{grad}$. For an ancestor $J$ of $I_i$ this follows from
 $|J|\ge s_i$ and $|J^-|\ge |J|/\Const{grad}$. For the advance
 preparation it follows from stage grading and the equal lengths of
-the children. Thus the final floors are contained in $M_i$ on every
-slab and spatial refinement reaches $U$. In a synchronous refinement
+the children. Thus the final floors are contained in $\T_i^{\mathrm{core}}$ on every
+slab and spatial refinement reaches $\mathcal U$. In a synchronous refinement
 of the time forest, each generation is a single marked refinement
 step. An overlay takes the union of
 the internal spatial tree nodes. Thus
 \begin{equation}\label{gen:sp-overlay-cost}
-          \sum_i\# M_i\le\#U\le3\sum_i\# M_i .
+          \sum_i\# \T_i^{\mathrm{core}}\le\#\mathcal U\le3\sum_i\# \T_i^{\mathrm{core}} .
 \end{equation}
 
 \begin{lemma}[Transfer to the three spatial overlays]\label{gen:sp-transfer}
 Let $w$ be continuous on the time partition, with
 $w|_{I_i}\in\PP k(I_i;V)$ and $w(0)=u_0$. Write
 \[
- D_{\mathcal I}(w)^2=\|u_F-w\|_{\X}^2+
+ D_{\mathcal I}(w)^2=\|u_{\F}-w\|_{\X}^2+
    \sum_i\big(\|(1-R_{I_i})\nabla w\|_{I_i\times\Omega}^2+d(I_i)\big).
 \]
 The realization \eqref{gen:sp-overlay} satisfies
 \begin{equation}\label{gen:sp-up}
- \eta(U)\le C\bigg(\eta(F)+D_{\mathcal I}(w)
-                     +\Big(\sum_i E_{I_i}(M_i)\Big)^{1/2}\bigg).
+ \eta(\mathcal U)\le C\bigg(\eta(\F)+D_{\mathcal I}(w)
+                     +\Big(\sum_i E_{I_i}(\T_i^{\mathrm{core}})\Big)^{1/2}\bigg).
 \end{equation}
 The constant is uniform in the time partition, the meshes and the data.
 \end{lemma}
 \begin{proof}
-Let $P_i$ denote the $L^2(\Omega)$ projection onto $S(M_i)$,
+Let $P_i$ denote the $L^2(\Omega)$ projection onto $S(\T_i^{\mathrm{core}})$,
 $b_i=P_iw$ and $a_i=w-b_i$. Set $A_i=\|a_i\|_{L^2(I_i;V)}$ and
-$H_i=\max_{T\in M_i}\operatorname{diam}(T)$. Spatial $V$ stability of $P_i$,
+$H_i=\max_{T\in \T_i^{\mathrm{core}}}\operatorname{diam}(T)$. Spatial $V$ stability of $P_i$,
 quasi-optimality and the Dirichlet localization inequality
 \eqref{inst:space-decouple}, applied at almost every $t$, imply
 \begin{equation}\label{gen:sp-a}
  \Big(\sum_i A_i^2\Big)^{1/2}\lesssim
-     \|w-u_F\|_{L^2(V)}+\Big(\sum_i E_{I_i}(M_i)\Big)^{1/2}.
+     \|w-u_{\F}\|_{L^2(V)}+\Big(\sum_i E_{I_i}(\T_i^{\mathrm{core}})\Big)^{1/2}.
 \end{equation}
 For $g\in V$ with $P_i g=0$,
 $\|g\|_{L^2}\lesssim H_i\|g\|_V$ by first-order $L^2$ approximation.
@@ -2345,11 +2339,11 @@ Since $H_i^2\le\Const{rCFL}s_i$, we obtain
 $\|a_i'\|_{L^2(I_i;V^*)}\lesssim H_i^2 s_i^{-1} A_i\lesssim A_i$.
 
 Let $z_i$ be the $L^2(\Omega)$ projection of $w(t_i)$ onto
-$S(M_i\vee M_{i+1})$ for $1\le i<r$. Take $z_r=b_r(t_r)$ and
+$S(\T_i^{\mathrm{core}}\vee \T_{i+1}^{\mathrm{core}})$ for $1\le i<r$. Take $z_r=b_r(t_r)$ and
 $z_0=u_0$. Correct $b_i$ by the affine function $c_i$ with values
 $d_i^L=z_{i-1}-b_i(t_{i-1})$ and $d_i^R=z_i-b_i(t_i)$ at the endpoints.
-Both values lie in $S(U_i)$ and are orthogonal to $S(M_i)$ in $L^2$,
-since the endpoint projection spaces contain $S(M_i)$. At $t_0$
+Both values lie in $S(\T_i^{\mathcal U})$ and are orthogonal to $S(\T_i^{\mathrm{core}})$ in $L^2$,
+since the endpoint projection spaces contain $S(\T_i^{\mathrm{core}})$. At $t_0$
 the discrepancy vanishes. At either endpoint $y$ the $V$ stability
 of the endpoint projector bounds the appropriate discrepancy by
 $C\|a_i(y)\|_V$. Polynomial evaluation thus gives
@@ -2357,28 +2351,28 @@ $s_i(\|d_i^L\|_V^2+\|d_i^R\|_V^2)\lesssim A_i^2$. The orthogonality
 estimate just proved, applied to $d_i^R-d_i^L$, bounds
 $s_i^{-1}\|d_i^R-d_i^L\|_{V^*}^2$ by $C H_i^4s_i^{-2} A_i^2$.
 Hence $\|c_i\|_{X_{I_i}}\lesssim A_i$. The piecewise function
-$v|_{I_i}=b_i+c_i$ is a conforming trial on $U$ with the correct
+$v|_{I_i}=b_i+c_i$ is a conforming trial on $\mathcal U$ with the correct
 initial value and $\|v-w\|_{\X}^2\lesssim\sum_i A_i^2$.
-Both $v|_{I_i}$ and $b_i$ belong to $Y_{I_i}$ on $U$ as defined in \eqref{proof:slab-perturb}, since
-$S(M_i)$ is contained in the right-endpoint space.
+Both $v|_{I_i}$ and $b_i$ belong to $Y_{I_i}$ on $\mathcal U$ as defined in \eqref{proof:slab-perturb}, since
+$S(\T_i^{\mathrm{core}})$ is contained in the right-endpoint space.
 The slab perturbation estimate \eqref{proof:slab-perturb} gives
-$\eta_i(U;v)\le\eta_i(U;b_i)+C A_i$.
+$\eta_i(\mathcal U;v)\le\eta_i(\mathcal U;b_i)+C A_i$.
 
-It remains to estimate $\eta_i(U;b_i)$ with the original load.
+It remains to estimate $\eta_i(\mathcal U;b_i)$ with the original load.
 The temporal part is bounded by
 $\|(1-R_{I_i})\nabla w\|_{I_i\times\Omega}+d(I_i)^{1/2}+C A_i$
 by stability of the Radau interpolant on temporal polynomials.
 On each physical spatial cell, both its size and the reduced size
-are bounded by the size of its containing element of $M_i$.
+are bounded by the size of its containing element of $\T_i^{\mathrm{core}}$.
 The contraction of $\mathcal E_{I_i}$ in \eqref{inst:space-ind} therefore
 bounds the spatial part squared by
 \begin{equation}\label{gen:sp-broken-res}
- \sum_{T\in M_i}\bigg(h_T^2\|f-b_i'+\Delta b_i\|_{I_i\times T}^2+
+ \sum_{T\in \T_i^{\mathrm{core}}}\bigg(h_T^2\|f-b_i'+\Delta b_i\|_{I_i\times T}^2+
         \sum_{L\subset\partial T\cap\Omega}
         h_T\|[\nabla b_i]\cdot\nu_L\|_{I_i\times L}^2\bigg).
 \end{equation}
-Indeed, the fine faces interior to one element of $M_i$ have zero jump,
-and the other fine faces partition the faces $L$ of $M_i$.
+Indeed, the fine faces interior to one element of $\T_i^{\mathrm{core}}$ have zero jump,
+and the other fine faces partition the faces $L$ of $\T_i^{\mathrm{core}}$.
 
 We give the residual estimate for \eqref{gen:sp-broken-res} since
 efficiency with a general reduced-to-slab mesh-size ratio is
@@ -2417,8 +2411,8 @@ $\|g\|_{H^{-1}(\omega)}\le\|\nabla G\|_\omega$.
 Bounded overlap and integration in time now bound
 \eqref{gen:sp-broken-res} by
 $C(\|u-b_i\|_{X_{I_i}}^2+
- \sum_{T\in M_i}h_T^2\|(1-\pi_T^p)f\|_{I_i\times T}^2)$.
-Since $\|w-b_i\|_{X_{I_i}}\lesssim A_i$, reliability on $F$,
+ \sum_{T\in \T_i^{\mathrm{core}}}h_T^2\|(1-\pi_T^p)f\|_{I_i\times T}^2)$.
+Since $\|w-b_i\|_{X_{I_i}}\lesssim A_i$, reliability on $\F$,
 \eqref{gen:sp-a}, summation and the Galerkin comparison \eqref{proof:galerkin-transfer} for the
 trial $v$ prove \eqref{gen:sp-up}.
 \end{proof}
@@ -2426,12 +2420,12 @@ trial $v$ prove \eqref{gen:sp-up}.
 \subsection{Temporal approximation with a cost on adjacent intervals}
 \label{gen:spectral-section}
 Let $W$ be the continuous finite element space on the common spatial
-refinement of the slab meshes of $F$, followed in dimension one by
+refinement of the slab meshes of $\F$, followed in dimension one by
 the graded completion of Section~\ref{inst:space-root}. The overlay
 bound and the linear cost of graded completion give
-$\dim W\lesssim \#F$. This refinement contains all original slab
-spaces, so $u_F(t)\in W$ and
-$u_F(0)=u_0$. For $z\in W$ put
+$\dim W\lesssim \#\F$. This refinement contains all original slab
+spaces, so $u_{\F}(t)\in W$ and
+$u_{\F}(0)=u_0$. For $z\in W$ put
 \[
  \|z\|_{*,W}=\sup_{0\ne v\in W}\frac{(z,v)_{L^2(\Omega)}}{\|v\|_V}.
 \]
@@ -2450,46 +2444,46 @@ Use the equivalent norm
 $\|z\|_{X_{I},W}^2=\|z\|_{L^2(I;V)}^2+
 \int_I\|\partial_tz(t)\|_{*,W}^2\,dt$ for functions with values in $W$.
 Write
-$u_F=\sum_j g_j\phi_j$, where every $g_j$ is a continuous scalar function
+$u_{\F}=\sum_j g_j\phi_j$, where every $g_j$ is a continuous scalar function
 in $H^1(0,t_{\mathrm{end}})$. On a candidate time interval $I$,
 the temporal projection from \eqref{gen:practical-weights} has the
-expansion $b_I=\Pi_I^ku_F=\sum_j b_{I,j}\phi_j$. Define
+expansion $b_I=\Pi_I^ku_{\F}=\sum_j b_{I,j}\phi_j$. Define
 \begin{align}
- E_F(I)&=\|u_F-b_I\|_{X_I,W}^2,\nonumber\\
- J_F(I,I')&=\sum_{j:\,\lambda_j\min\{|I|,|I'|\}\ge1}
+ E_{\F}(I)&=\|u_{\F}-b_I\|_{X_I,W}^2,\nonumber\\
+ J_{\F}(I,I')&=\sum_{j:\,\lambda_j\min\{|I|,|I'|\}\ge1}
   \lambda_j\min\{|I|,|I'|\}\,
        |b_{I,j}(t)-b_{I',j}(t)|^2,\quad t=\sup I=\inf I',
        \nonumber\\
- J_F(0,I)&=\sum_{j:\,\lambda_j|I|\ge1}\lambda_j|I|\,
+ J_{\F}(0,I)&=\sum_{j:\,\lambda_j|I|\ge1}\lambda_j|I|\,
        |g_j(0)-b_{I,j}(0)|^2,\qquad \inf I=0.
        \label{gen:spectral-weights}
 \end{align}
 For an ordered partition $\mathcal I=(I_1,\ldots,I_L)$ let
-$\mathcal H_F(\mathcal I)$ be the sum of $E_F(I)$ on its leaves,
-$J_F(0,I_1)$, and $J_F(I_i,I_{i+1})$ at its interior interfaces.
+$\mathcal H_{\F}(\mathcal I)$ be the sum of $E_{\F}(I)$ on its leaves,
+$J_{\F}(0,I_1)$, and $J_{\F}(I_i,I_{i+1})$ at its interior interfaces.
 All these quantities can be prepared without knowing which of the
 possible intervals occur in the final partition. The construction uses
-only the spatial stiffness and mass matrices and the moments of $u_F$.
+only the spatial stiffness and mass matrices and the moments of $u_{\F}$.
 
 \begin{theorem}[Continuous temporal approximation]\label{gen:spectral-pairs}
 Let the temporal degree be positive and let
-$|I_{i+1}|\le\Const{grad}|I_i|$. Uniformly in the partition, $F$,
+$|I_{i+1}|\le\Const{grad}|I_i|$. Uniformly in the partition, $\F$,
 the dimension of $W$, and its generalized eigenvalues,
 \[
- \mathcal H_F(\mathcal I)\simeq
- \min_{w}\|u_F-w\|_{\X}^2 ,
+ \mathcal H_{\F}(\mathcal I)\simeq
+ \min_{w}\|u_{\F}-w\|_{\X}^2 ,
 \]
 where $w$ ranges over continuous, piecewise degree-$k$ polynomials
 on $\mathcal I$ with coefficients in $W$ and $w(0)=u_0$.
 There is such a polynomial satisfying
 \begin{equation}\label{gen:spectral-lift}
  \sum_{I\in\mathcal I}
-   \big(\|w-b_I\|_{X_I}^2+\|w-u_F\|_{X_I}^2\big)
-       \lesssim \mathcal H_F(\mathcal I).
+   \big(\|w-b_I\|_{X_I}^2+\|w-u_{\F}\|_{X_I}^2\big)
+       \lesssim \mathcal H_{\F}(\mathcal I).
 \end{equation}
 If $v$ is a continuous polynomial on the same time partition with
 coefficients in $V$ and $v(0)=u_0$, then
-$\mathcal H_F(\mathcal I)\lesssim\|u_F-v\|_{\X}^2$ under the
+$\mathcal H_{\F}(\mathcal I)\lesssim\|u_{\F}-v\|_{\X}^2$ under the
 spatial projection stability hypothesis \eqref{model:projectors}.
 \end{theorem}
 
@@ -2505,7 +2499,7 @@ On an interval of length $s$, the polynomial endpoint estimate is
 $s|p(t)|^2\le C_k\|p\|_{L^2(I)}^2$. Apply it to $b_{I,j}-v$.
 At a shared node, insert the common value of $v$ on both sides of
 the jump and use its prescribed value at zero.
-This bounds all terms of $\mathcal H_F$ by the best error after
+This bounds all terms of $\mathcal H_{\F}$ by the best error after
 summing over the intervals and modes.
 
 We construct the reverse bound. For this mode call $I$ long when
@@ -2577,59 +2571,59 @@ the $b_{I,j}$ is bounded by the sum of the indicated broken errors
 and interface penalties, with a uniform constant. Summing in the
 orthogonal modes gives \eqref{gen:spectral-lift} and the asserted
 upper bound for the minimum. Finally the spatial $L^2$ projection
-onto $W$ fixes $u_F$ and $u_0$. Its uniform $V$ stability gives
+onto $W$ fixes $u_{\F}$ and $u_0$. Its uniform $V$ stability gives
 $V^*$ stability by duality. Applying it to a competitor with
 coefficients in $V$ proves the last assertion.
 \end{proof}
 
 \begin{lemma}[Comparison and realization of the temporal score]\label{gen:temporal-score}
-For every admissible mesh $Q$ with time partition $\mathcal I$,
+For every admissible mesh $\QQ_{\mathrm{cmp}}$ with time partition $\mathcal I$,
 \[
- T_F(\mathcal I)^{1/2}\lesssim\eta(Q)+\eta(F).
+ T_{\F}(\mathcal I)^{1/2}\lesssim\eta(\QQ_{\mathrm{cmp}})+\eta(\F).
 \]
 Conversely, on every one-sided graded refinement $\mathcal I$ of
 the initial time partition $\I_0$ there
 exists a continuous $w$, piecewise in $\PP k(I;V)$, with $w(0)=u_0$
-and $D_{\mathcal I}(w)\lesssim T_F(\mathcal I)^{1/2}+\eta(F)$,
+and $D_{\mathcal I}(w)\lesssim T_{\F}(\mathcal I)^{1/2}+\eta(\F)$,
 where $D_{\mathcal I}$ is as in Lemma~\ref{gen:sp-transfer}.
 \end{lemma}
 \begin{proof}
-Write $B_I=1-\Pi_I^{k-1}$. Since $R_Iu_Q$ has degree $k-1$,
-$\|B_I\nabla u_F\|\le\|\nabla(u_F-u_Q)\|+
-\|(1-R_I)\nabla u_Q\|$ on $I$. For a shared endpoint insert the
-common trace $u_Q(t)$. Polynomial endpoint evaluation and the
+Write $B_I=1-\Pi_I^{k-1}$. Since $R_Iu_{\QQ_{\mathrm{cmp}}}$ has degree $k-1$,
+$\|B_I\nabla u_{\F}\|\le\|\nabla(u_{\F}-u_{\QQ_{\mathrm{cmp}}})\|+
+\|(1-R_I)\nabla u_{\QQ_{\mathrm{cmp}}}\|$ on $I$. For a shared endpoint insert the
+common trace $u_{\QQ_{\mathrm{cmp}}}(t)$. Polynomial endpoint evaluation and the
 $L^2(I;V)$ contraction of $\Pi_I^k$ give
 \[
- |I|\|b_I(t)-u_Q(t)\|_V^2
- \lesssim \|\Pi_I^k(u_F-u_Q)\|_{L^2(I;V)}^2
- \le \|u_F-u_Q\|_{L^2(I;V)}^2 .
+ |I|\|b_I(t)-u_{\QQ_{\mathrm{cmp}}}(t)\|_V^2
+ \lesssim \|\Pi_I^k(u_{\F}-u_{\QQ_{\mathrm{cmp}}})\|_{L^2(I;V)}^2
+ \le \|u_{\F}-u_{\QQ_{\mathrm{cmp}}}\|_{L^2(I;V)}^2 .
 \]
 The same argument applies at zero. Each interval occurs at most
-twice in the trace estimate. Reliability on $F,Q$ proves the first bound.
+twice in the trace estimate. Reliability on $\F,\QQ_{\mathrm{cmp}}$ proves the first bound.
 
 For the converse use the local graph norm $X_I$ defined at the
-start of Section~\ref{sec:main-proof}. Subtracting an antiderivative of $\Pi_I^{k-1}u_F'$
+start of Section~\ref{sec:main-proof}. Subtracting an antiderivative of $\Pi_I^{k-1}u_{\F}'$
 and using $H^1$-seminorm stability of $\Pi_I^k$ yields
-$\|(u_F-b_I)'\|_{L^2(I;V^*)}\lesssim\|B_Iu_F'\|_{L^2(I;V^*)}$.
+$\|(u_{\F}-b_I)'\|_{L^2(I;V^*)}\lesssim\|B_Iu_{\F}'\|_{L^2(I;V^*)}$.
 For the exact solution $B_Iu'=B_If-A B_Iu$, with
 $\|Az\|_{V^*}=\|z\|_V$. Subtract from $f$ the polynomial with its
 mean and derivative $\Pi_I^{k-2}f'$. Poincar\'e's inequality gives
 $\|B_If\|_{L^2(I;V^*)}\lesssim d(I)^{1/2}$. Thus
 \[
- \|B_Iu_F'\|_{L^2(I;V^*)}
- \lesssim\|u_F-u\|_{X_I}+d(I)^{1/2}
-                       +\|B_I\nabla u_F\|_{I\times\Omega}.
+ \|B_Iu_{\F}'\|_{L^2(I;V^*)}
+ \lesssim\|u_{\F}-u\|_{X_I}+d(I)^{1/2}
+                       +\|B_I\nabla u_{\F}\|_{I\times\Omega}.
 \]
 Polynomial reproduction and boundedness of $R_I$ on $\PP k$ also give
 \[
- \|u_F-b_I\|_{L^2(I;V)}+\|(1-R_I)b_I\|_{L^2(I;V)}
- \lesssim\|B_I\nabla u_F\|_{I\times\Omega}.
+ \|u_{\F}-b_I\|_{L^2(I;V)}+\|(1-R_I)b_I\|_{L^2(I;V)}
+ \lesssim\|B_I\nabla u_{\F}\|_{I\times\Omega}.
 \]
 Every spectral interface term
 in \eqref{gen:spectral-weights} is bounded by its counterpart in
 \eqref{gen:practical-weights}, by orthogonality in $V$.
-Summation, reliability on $F$ and \eqref{gen:spectral-lift} now
-produce $w$ with both $\|u_F-w\|_{\X}$ and
+Summation, reliability on $\F$ and \eqref{gen:spectral-lift} now
+produce $w$ with both $\|u_{\F}-w\|_{\X}$ and
 $(\sum_I\|w-b_I\|_{L^2(I;V)}^2)^{1/2}$ bounded by the asserted
 right-hand side. Apply $1-R_I$ to the polynomial $w-b_I$ and add
 the bounds for $b_I$ and $d(I)$ to conclude.
@@ -2637,60 +2631,60 @@ the bounds for $b_I$ and $d(I)$ to conclude.
 
 \subsection{Finite search forests and arbitrary competitors}
 \label{gen:finite-section}
-At each node $I$ of the fine time forest, let $H_I$ denote the
-overlay of $G_I$ and the spatial meshes $F_J$ of all fine slabs
-$J\subseteq I$. In one dimension complete each $F_J$ to a graded
+At each node $I$ of the fine time forest, let $\T_I^{\mathrm{ov}}$ denote the
+overlay of $\T_I^{\mathrm{floor}}$ and the spatial meshes $\T_J^{\F}$ of all fine slabs
+$J\subseteq I$. In one dimension complete each $\T_J^{\F}$ to a graded
 mesh before taking the overlay. For graded intervals the overlay
 preserves grading. Indeed the mesh supplying the smaller of two
 adjacent overlay cells has an opposite cell at most twice as large,
 and the latter contains the neighboring overlay cell. The weights
-in \eqref{gen:finite-weight} use the original $F_J$.
+in \eqref{gen:finite-weight} use the original $\T_J^{\F}$.
 \begin{lemma}[Truncated spatial errors and finite competitors]\label{gen:finite-space}
 The weights \eqref{gen:finite-weight} are spatially subadditive.
-A conforming necessary-patch search starting at $G_I$ with these
-weights stays inside $H_I$. For every tiling $\mathcal I$ selected
-from the fine time tree and all spatial cores $M_i\succeq G_{I_i}$,
+A conforming necessary-patch search starting at $\T_I^{\mathrm{floor}}$ with these
+weights stays inside $\T_I^{\mathrm{ov}}$. For every tiling $\mathcal I$ selected
+from the fine time tree and all spatial cores $\T_i^{\mathrm{core}}\succeq \T_{I_i}^{\mathrm{floor}}$,
 \begin{equation}\label{gen:dropped}
- 0\le\sum_i\big(E_{I_i}(M_i)-\widehat E_{I_i}(M_i)\big)
- \le\eta_x(F)^2 .
+ 0\le\sum_i\big(E_{I_i}(\T_i^{\mathrm{core}})-\widehat E_{I_i}(\T_i^{\mathrm{core}})\big)
+ \le\eta_x(\F)^2 .
 \end{equation}
-Moreover, for every conforming graded core $S\succeq G_I$ there is
-a reachable $S'\preceq H_I$ with $\#S'\le\#S$ and
-$\widehat E_I(S')=\widehat E_I(S)$.
-In dimensions $n\ge2$ only spatial conformity is required of $S$.
+Moreover, for every conforming graded core $\T\succeq \T_I^{\mathrm{floor}}$ there is
+a reachable $\T'\preceq \T_I^{\mathrm{ov}}$ with $\#\T'\le\#\T$ and
+$\widehat E_I(\T')=\widehat E_I(\T)$.
+In dimensions $n\ge2$ only spatial conformity is required of $\T$.
 \end{lemma}
 \begin{proof}
 For each $J$, the children contributing in \eqref{gen:finite-weight}
 have a contributing parent. Restriction of its polynomial competitors
 gives subadditivity after summation over $J$. A positive marked cell
-is internal in some $F_J$ and hence internal in $H_I$. Every chosen
-necessary patch for this cell is internal in the conforming tree $H_I$,
+is internal in some $\T_J^{\F}$ and hence internal in $\T_I^{\mathrm{ov}}$. Every chosen
+necessary patch for this cell is internal in the conforming tree $\T_I^{\mathrm{ov}}$,
 by the necessity property in Section~\ref{inst:space-root}. Induction proves the claimed restriction.
 
 If $T$ does not contribute to the sum for $J$, it is contained in a
-single $D\in F_J$. The gradient approximation is then exact for
-almost every $t\in J$. The spatial polynomial $u_F'-\Delta u_F$ on
+single $D\in \T_J^{\F}$. The gradient approximation is then exact for
+almost every $t\in J$. The spatial polynomial $u_{\F}'-\Delta u_{\F}$ on
 $J\times D$ bounds the remaining error on $J\times T$ by
-$h_D^2\|f-u_F'+\Delta u_F\|_{J\times T}^2$. These omitted sets
+$h_D^2\|f-u_{\F}'+\Delta u_{\F}\|_{J\times T}^2$. These omitted sets
 inside each $J\times D$ are disjoint. Summing proves \eqref{gen:dropped}.
-Take $S'=S\LCC H_I$. In one dimension the common coarsening is
+Take $\T'=\T\LCC \T_I^{\mathrm{ov}}$. In one dimension the common coarsening is
 graded as well. On either side of any interface of the common
 coarsening each length is the maximum of the two operand lengths,
 which satisfy the same adjacent size inequalities at that interface.
 In dimensions $n\ge2$ the common coarsening of conforming NVB meshes is
-conforming by Section~\ref{inst:space-root}. Every leaf inherited from $H_I$ has zero weight, as do
-all its descendants. Hence passing from $S$ to $S'$ preserves the
-sum and decreases the count. Both meshes refine $G_I$.
+conforming by Section~\ref{inst:space-root}. Every leaf inherited from $\T_I^{\mathrm{ov}}$ has zero weight, as do
+all its descendants. Hence passing from $\T$ to $\T'$ preserves the
+sum and decreases the count. Both meshes refine $\T_I^{\mathrm{floor}}$.
 If a target internal node is a current leaf, its necessary-patch chain
 ends in an executable patch internal to the target, as in
 Section~\ref{inst:space-root}. This proves reachability.
 \end{proof}
 
 \begin{lemma}[Size and assembly of the finite forests]\label{gen:finite-work}
-Put $N=\#F$ and let $D$ be the maximum temporal depth of $F$.
+Put $N=\#\F$ and let $D$ be the maximum temporal depth of $\F$.
 Then $D\lesssim\log(2+N)$ and
 \[
-       \sum_{I\text{ in the time forest of }F}\#H_I
+       \sum_{I\text{ in the time forest of }\F}\#\T_I^{\mathrm{ov}}
                    \lesssim (1+D)N .
 \]
 All spatial weights in \eqref{gen:finite-weight} can be tabulated with
@@ -2703,30 +2697,30 @@ $O(N\log^2(2+N))$ operations and one data oscillation evaluation per
 time node.
 \end{lemma}
 \begin{proof}
-Reverse CFL gives $\#F_J\gtrsim |J|^{-n/2}$ by the volume bound.
+Reverse CFL gives $\#\T_J^{\F}\gtrsim |J|^{-n/2}$ by the volume bound.
 Since $J$ is obtained by $m$-section of a fixed initial interval,
 this bounds its generation by $C\log(2+N)$. Uniform spatial floors
-satisfy $\#G_I\lesssim1+|I|^{-n/2}\lesssim\#F_J$ for every fine
+satisfy $\#\T_I^{\mathrm{floor}}\lesssim1+|I|^{-n/2}\lesssim\#\T_J^{\F}$ for every fine
 descendant $J$. Linear completion and the binary overlay count
-therefore give $\#H_I\lesssim\sum_{J\subseteq I}\#F_J$. Each $J$
+therefore give $\#\T_I^{\mathrm{ov}}\lesssim\sum_{J\subseteq I}\#\T_J^{\F}$. Each $J$
 occurs at most $1+D$ times in this sum. On each fine slab tabulate
-$e_J(T)$ only at internal nodes of $F_J$. A local query includes
+$e_J(T)$ only at internal nodes of $\T_J^{\F}$. A local query includes
 the spatial projection error of $f$ integrated in time, hence also the
 time integrals of products of its spatial moment functions as required
-by \eqref{gen:sp-weight}. The number of these nodes is at most $\#F_J$. At a time parent merge the children's dictionaries of
+by \eqref{gen:sp-weight}. The number of these nodes is at most $\#\T_J^{\F}$. At a time parent merge the children's dictionaries of
 spatial weights, adding values having the same spatial node and
 supplying zero for absent entries. The total number of dictionary
 entries traversed is bounded by the displayed sum since temporal
 arity is fixed.
 
 For the temporal moments one may use the spatial overlay of the
-actual $F_J$ below each node $I$. This overlay contains the spaces
+actual $\T_J^{\F}$ below each node $I$. This overlay contains the spaces
 of the corresponding child overlays. Store the moments through
-degree $k$ of the coefficients of $u_F$ in a local temporal
-polynomial basis and the integral of $\|u_F\|_V^2$. Subdivision,
+degree $k$ of the coefficients of $u_{\F}$ in a local temporal
+polynomial basis and the integral of $\|u_{\F}\|_V^2$. Subdivision,
 change of temporal basis and addition of moments from the children
 give the parent's moments. On the common spatial mesh these give
-$\Pi_I^{k-1}u_F$, $b_I$, their squared $L^2(I;V)$ norms and the
+$\Pi_I^{k-1}u_{\F}$, $b_I$, their squared $L^2(I;V)$ norms and the
 endpoint polynomials by fixed-size temporal linear algebra.
 Store endpoint polynomials in the leaves of spatial trees with
 child pointers. Integrate their gradient products for an adjacent
@@ -2737,7 +2731,7 @@ to those children. When both are leaves integrate on the current
 simplex. Each visited node belongs to the binary overlay. For fixed
 degrees the restriction, integration and navigation cost a bounded
 number of arithmetic operations per visit. The work per pair is
-therefore $O(\#H_I+\#H_{I'})$, including trees of different depths.
+therefore $O(\#\T_I^{\mathrm{ov}}+\#\T_{I'}^{\mathrm{ov}})$, including trees of different depths.
 Each interval has at most $1+D$ neighbors at either end. Writing each
 result into its adjacency entry gives $O(N(1+D)^2)$ operations over
 all pairs. Tree construction and sparse moment lookup, even with
@@ -2747,94 +2741,95 @@ Evaluation of $d(I)$ is a separate source query.
 
 \subsection{Comparison of the priced search with arbitrary meshes}
 \label{gen:price-section}
-Fix a competitor $Q\in\mathbb Q(\QQ_0)$ and write
-$\mathcal C=\mathcal I_Q\LCC\mathcal I_F$ for the largest
+Fix a competitor $\QQ_{\mathrm{cmp}}\in\mathbb Q(\QQ_0)$ and write
+$\I_{\mathrm{meet}}=\mathcal I_{\QQ_{\mathrm{cmp}}}\LCC\mathcal I_{\F}$ for the largest
 common coarsening of its temporal partition with the fine partition.
 It is obtained by intersecting their internal node sets.
 \begin{lemma}[Restriction to the fine time forest]\label{gen:time-meet}
-For every admissible competitor $Q$, the partition
-$\mathcal C=\mathcal I_Q\LCC\mathcal I_F$ has the original forward
-grading, consists of nodes from the temporal forest of $F$, and satisfies
+For every admissible competitor $\QQ_{\mathrm{cmp}}$, the partition
+$\I_{\mathrm{meet}}=\mathcal I_{\QQ_{\mathrm{cmp}}}\LCC\mathcal I_{\F}$ has the original forward
+grading, consists of nodes from the temporal forest of $\F$, and satisfies
 \begin{equation}\label{gen:meet-score}
-       T_F(\mathcal C)\lesssim \eta(Q)^2+\eta(F)^2 .
+       T_{\F}(\I_{\mathrm{meet}})\lesssim \eta(\QQ_{\mathrm{cmp}})^2+\eta(\F)^2 .
 \end{equation}
-On each $I\in\mathcal C$, take the overlay of $G_I$ and all spatial
-meshes of the slabs of $Q$ contained in $I$, followed in dimension
-one by graded completion. Denote the resulting mesh by $S_I$. Then
+On each $I\in\I_{\mathrm{meet}}$, take the overlay of $\T_I^{\mathrm{floor}}$ and all spatial
+meshes $\T_J^{\QQ_{\mathrm{cmp}}}$ of the slabs $J$ of $\QQ_{\mathrm{cmp}}$ contained in $I$, followed in
+dimension one by graded completion. Denote the resulting mesh by $\T_I^{\mathrm{cmp}}$. Then
 \[
- \sum_{I\in\mathcal C}\#S_I\lesssim\#Q,\qquad
- \sum_{I\in\mathcal C}E_I(S_I)\lesssim\eta(Q)^2+\eta(F)^2 .
+ \sum_{I\in\I_{\mathrm{meet}}}\#\T_I^{\mathrm{cmp}}\lesssim\#\QQ_{\mathrm{cmp}},\qquad
+ \sum_{I\in\I_{\mathrm{meet}}}E_I(\T_I^{\mathrm{cmp}})\lesssim\eta(\QQ_{\mathrm{cmp}})^2+\eta(\F)^2 .
 \]
 \end{lemma}
 \begin{proof}
 Each leaf of the common coarsening is a leaf of at least one of the
-two forests. Its $L_F$ contribution is thus bounded after summation
-by the two original sums. The same holds for the initial $K_F$
-contribution. Consider adjacent cells $L,R$ of $\mathcal C$.
-Let $Y\in\{F,Q\}$ supply the leaf $R$ and let $L'$ be its preceding
-leaf. Then $L'\subseteq L$ and
+two forests. Its $L_{\F}$ contribution is thus bounded after summation
+by the two original sums. The same holds for the initial $K_{\F}$
+contribution. Consider adjacent cells $L,R$ of $\I_{\mathrm{meet}}$.
+Choose one of $\F$ and $\QQ_{\mathrm{cmp}}$ in which $R$ is a leaf, and let $L'$
+be the preceding leaf in that mesh. Then $L'\subseteq L$ and
 $|R|\le\Const{grad}|L'|\le\Const{grad}|L|$, proving forward grading.
-With $t=\sup L$ and $b_I=\Pi_I^ku_F$, polynomial reproduction and
+With $t=\sup L$ and $b_I=\Pi_I^ku_{\F}$, polynomial reproduction and
 endpoint evaluation on $L'$ give
 \[
  |L'|\|b_{L'}(t)-b_L(t)\|_V^2
-  \lesssim\|u_F-b_L\|_{L^2(L';V)}^2
-  \le \|(1-\Pi_L^{k-1})\nabla u_F\|_{L\times\Omega}^2.
+  \lesssim\|u_{\F}-b_L\|_{L^2(L';V)}^2
+  \le \|(1-\Pi_L^{k-1})\nabla u_{\F}\|_{L\times\Omega}^2.
 \]
 Moreover $\min(|L|,|R|)\le
 \max(1,\Const{grad})\min(|L'|,|R|)$. Inserting $b_{L'}(t)$
-therefore proves $K_F(L,R)\lesssim L_F(L)+K_F(L',R)$.
+therefore proves $K_{\F}(L,R)\lesssim L_{\F}(L)+K_{\F}(L',R)$.
 Each left leaf and each interface occurs at most once in this
-argument. Lemma~\ref{gen:temporal-score} on $F,Q$ proves
-\eqref{gen:meet-score}. A cell $I$ is a union of slabs $J$ of $Q$.
+argument. Lemma~\ref{gen:temporal-score} on $\F,\QQ_{\mathrm{cmp}}$ proves
+\eqref{gen:meet-score}. A cell $I$ is a union of slabs $J$ of $\QQ_{\mathrm{cmp}}$.
 For any such $J$ the shape regularity and uniform halving of volumes give
-$\#G_I\lesssim1+|I|^{-n/2}$. Reverse CFL bounds every spatial cell
-of $Q_J$ by diameter $C|J|^{1/2}$, and covering $\Omega$ gives
-$\#Q_J\gtrsim|J|^{-n/2}$. Hence $\#G_I\lesssim\#Q_J$.
+$\#\T_I^{\mathrm{floor}}\lesssim1+|I|^{-n/2}$. Reverse CFL bounds every spatial cell
+of $\T_J^{\QQ_{\mathrm{cmp}}}$ by diameter $C|J|^{1/2}$, and covering $\Omega$ gives
+$\#\T_J^{\QQ_{\mathrm{cmp}}}\gtrsim|J|^{-n/2}$. Hence $\#\T_I^{\mathrm{floor}}\lesssim\#\T_J^{\QQ_{\mathrm{cmp}}}$.
 The overlay count and linear graded completion give the asserted
 cardinality. For the error, restrict the spatial comparison
-polynomials on $Q_J$ to the refinement $S_I$ for each $t\in J$ and
-integrate. This bounds $E_I(S_I)$ by $\sum_{J\subseteq I} E_J(Q_J)$,
-because $S_I$ refines $Q_J$. In \eqref{gen:sp-weight} use the
-gradient of $u_Q$ and the spatial polynomial $u_Q'-\Delta u_Q$ on
-each $J\times T$ of $Q$. We obtain
-\[
- \sum_{I\in\mathcal C}E_I(S_I)
- \le \|u_F-u_Q\|_{L^2(V)}^2+
- \sum_{J\times T\in Q} h_T^2\|f-u_Q'+\Delta u_Q\|_{J\times T}^2
- \lesssim (\eta(F)+\eta(Q))^2
-\]
+polynomials on $\T_J^{\QQ_{\mathrm{cmp}}}$ to the refinement $\T_I^{\mathrm{cmp}}$ for each $t\in J$ and
+integrate. This bounds $E_I(\T_I^{\mathrm{cmp}})$ by $\sum_{J\subseteq I} E_J(\T_J^{\QQ_{\mathrm{cmp}}})$,
+because $\T_I^{\mathrm{cmp}}$ refines $\T_J^{\QQ_{\mathrm{cmp}}}$. In \eqref{gen:sp-weight} use the
+gradient of $u_{\QQ_{\mathrm{cmp}}}$ and the spatial polynomial $u_{\QQ_{\mathrm{cmp}}}'-\Delta u_{\QQ_{\mathrm{cmp}}}$ on
+each $J\times T$ of $\QQ_{\mathrm{cmp}}$. We obtain
+\begin{align*}
+ \sum_{I\in\I_{\mathrm{meet}}}E_I(\T_I^{\mathrm{cmp}})
+ &\le \|u_{\F}-u_{\QQ_{\mathrm{cmp}}}\|_{L^2(V)}^2\\
+ &\qquad +\sum_{J\times T\in\QQ_{\mathrm{cmp}}}
+        h_T^2\|f-u_{\QQ_{\mathrm{cmp}}}'+\Delta u_{\QQ_{\mathrm{cmp}}}\|_{J\times T}^2\\
+ &\lesssim (\eta(\F)+\eta(\QQ_{\mathrm{cmp}}))^2
+\end{align*}
 by reliability on the two meshes and \eqref{inst:space-ind}.
 \end{proof}
 
-For the comparison meshes $S_I$ in Lemma~\ref{gen:time-meet},
-Lemma~\ref{gen:finite-space} supplies reachable $S'_I\preceq H_I$
+For the comparison meshes $\T_I^{\mathrm{cmp}}$ in Lemma~\ref{gen:time-meet},
+Lemma~\ref{gen:finite-space} supplies reachable $\T_I^{\mathrm{cmp}\prime}\preceq \T_I^{\mathrm{ov}}$
 such that
 \begin{equation}\label{gen:price-comparison-trees}
- \sum_{I\in\mathcal C}W(S'_I)\lesssim\#Q,\qquad
- \sum_{I\in\mathcal C}\widehat E_I(S'_I)
-                         \lesssim\eta(Q)^2+\eta(F)^2 .
+ \sum_{I\in\I_{\mathrm{meet}}}W(\T_I^{\mathrm{cmp}\prime})\lesssim\#\QQ_{\mathrm{cmp}},\qquad
+ \sum_{I\in\I_{\mathrm{meet}}}\widehat E_I(\T_I^{\mathrm{cmp}\prime})
+                         \lesssim\eta(\QQ_{\mathrm{cmp}})^2+\eta(\F)^2 .
 \end{equation}
 
 \begin{lemma}[Spatial comparison at a fixed price]\label{proof:price-bfv}
-On one finite spatial forest let $E(G)$ denote the sum of the
-nonnegative leaf errors \eqref{gen:finite-weight} and let $W(G)$ be
+On one finite spatial forest let $E(\T)$ denote the sum of the
+nonnegative leaf errors \eqref{gen:finite-weight} and let $W(\T)$ be
 the root count plus the number of executed patches. Run the search
-without a cap to the first prefix $G$ with maximum priority at most
-$\beta$. For every reachable comparison forest $S$ in the same
+without a cap to the first prefix $\T$ with maximum priority at most
+$\beta$. For every reachable comparison forest $\T'$ in the same
 finite forest, with the same roots and with conformity (and
 two-to-one grading in dimension one),
 \begin{equation}\label{gen:price-bfv}
- \beta(W(G)-W(S))\le E(S),\qquad
- E(G)+\beta W(G)\le(2+\Lambda)(E(S)+\beta W(S)).
+ \beta(W(\T)-W(\T'))\le E(\T'),\qquad
+ E(\T)+\beta W(\T)\le(2+\Lambda)(E(\T')+\beta W(\T')).
 \end{equation}
 \end{lemma}
 \begin{proof}
 List the marks $v_j$ and executed patches $s_j$ before the stopping
 prefix, counting repeated marks of the same leaf separately.
 All marked priorities exceed $\beta$. Every patch is executed just
-once. By necessity a patch lying outside $S$ can be charged to a
-mark lying on or below a unique leaf $B$ of $S$. The number of
+once. By necessity a patch lying outside $\T'$ can be charged to a
+mark lying on or below a unique leaf $B$ of $\T'$. The number of
 all such marks below $B$, including $B$, is at most $e(B)/\beta$,
 where $e$ is the local error used in the search. To see this,
 start a random path at $B$ in the realized tree. At each positive
@@ -2856,30 +2851,30 @@ terminal leaf $a$, its penalty is the sum of $1/e(v_j)$ over marks
 on the ancestry of $a$. Multiplying its inverse priority by $e(a)$
 and summing over leaves, subadditivity bounds the sum of contributions
 from any one mark by one. Thus
-$E(G)\le t(\#\mathcal L(G)+W(G)-W_0)\le(1+\Lambda)\beta W(G)$,
-where $W_0$ is the number of roots and $\mathcal L(G)$ is the leaf
+$E(\T)\le t(\#\mathcal L(\T)+W(\T)-W_0)\le(1+\Lambda)\beta W(\T)$,
+where $W_0$ is the number of roots and $\mathcal L(\T)$ is the leaf
 set. When $t=0$ all leaf errors vanish. Combining the two bounds
-gives \eqref{gen:price-bfv}. Positive marks are internal in $H_I$,
+gives \eqref{gen:price-bfv}. Positive marks are internal in $\T_I^{\mathrm{ov}}$,
 so necessity and finiteness imply termination of the uncapped search.
 \end{proof}
 
-For any graded path of fine time nodes, let $U$ be its realization with
+For any graded path of fine time nodes, let $\mathcal U$ be its realization with
 the uncapped stopping prefixes. Lemmas~\ref{gen:temporal-score},
 \ref{gen:sp-transfer} and~\ref{gen:finite-space} applied in succession
 give a fixed $D\ge1$ with
 \begin{equation}\label{gen:price-real}
- \eta(U)\le D(\Phi_\beta^{1/2}+\eta(F)),\qquad
- \#U\le3\Lambda\sum_I W_I\le3\Lambda\Phi_\beta/\beta .
+ \eta(\mathcal U)\le D(\Phi_\beta^{1/2}+\eta(\F)),\qquad
+ \#\mathcal U\le3\Lambda\sum_I W_I\le3\Lambda\Phi_\beta/\beta .
 \end{equation}
 Indeed the first lemma supplies the continuous temporal polynomial,
 the second transfers it to the actual Galerkin estimator, and the
 third controls the dropped weights by the fine estimator. The size
 bound follows from \eqref{gen:sp-overlay-cost}. On the comparison
-path $\mathcal C$, \eqref{gen:meet-score},
+path $\I_{\mathrm{meet}}$, \eqref{gen:meet-score},
 \eqref{gen:price-comparison-trees} and \eqref{gen:price-bfv}
 give a fixed $A\ge1$ such that
 \begin{equation}\label{gen:price-best}
- \Phi_\beta(\mathcal C)\le A(\eta(Q)^2+\eta(F)^2+\beta\#Q).
+ \Phi_\beta(\I_{\mathrm{meet}})\le A(\eta(\QQ_{\mathrm{cmp}})^2+\eta(\F)^2+\beta\#\QQ_{\mathrm{cmp}}).
 \end{equation}
 The estimates remain valid for any path retained by a capped search,
 since every retained interval has its full stopping prefix.
@@ -2888,33 +2883,33 @@ since every retained interval has its full stopping prefix.
 \begin{proof}[Proof of Theorem~\ref{gen:instance}]
 Choose $K>1$ with $A(2/K^2+1/K)\le1/(4D^2)$ and $D/K\le1/2$.
 Take $\lambda\le\mu/K$. At a positive estimator level set
-$\tau=\mu\eta_\ell$. Lemma~\ref{inst:reduction} gives $F$ with
-$\eta(F)\le\tau/K$ in at most $L_\lambda$ nested steps.
-At budget $B$ consider any mesh $Q$ with
-$\#Q\le B/K$ and $\eta(Q)\le\tau/K$. By \eqref{gen:price-best}
+$\tau=\mu\eta_\ell$. Lemma~\ref{inst:reduction} gives $\F$ with
+$\eta(\F)\le\tau/K$ in at most $L_\lambda$ nested steps.
+At budget $B$ consider any mesh $\QQ_{\mathrm{cmp}}$ with
+$\#\QQ_{\mathrm{cmp}}\le B/K$ and $\eta(\QQ_{\mathrm{cmp}})\le\tau/K$. By \eqref{gen:price-best}
 and $\beta=\tau^2/B$ its comparison path has score at most
 $A\tau^2(2/K^2+1/K)\le\tau^2/(4D^2)$. Every interval on this
 path passes the cap, since $\beta W_I\le\Phi_\beta\le\tau^2$.
 The minimum retained score meets the same bound. Its realizing mesh
-therefore satisfies $\eta(U)\le D(\tau/(2D)+\tau/K)\le\tau$ by
+therefore satisfies $\eta(\mathcal U)\le D(\tau/(2D)+\tau/K)\le\tau$ by
 \eqref{gen:price-real}. The algorithm accepts by the first doubled
-budget at least $K\#F$, on taking $Q=F$. Contraction follows from
+budget at least $K\#\F$, on taking $\QQ_{\mathrm{cmp}}=\F$. Contraction follows from
 the measured acceptance condition.
 
-Every mesh submitted to a solve has $\#U\le 3\Lambda B$ by
+Every mesh submitted to a solve has $\#\mathcal U\le 3\Lambda B$ by
 \eqref{gen:price-real} and the score test. Choose
 $C>\max\{6\Lambda K,K,1\}$. On $\QQ_0$ and at a first-budget
 acceptance the comparison class for \eqref{gen:instance-eq} is empty
 because every admissible refinement has at least $\#\QQ_0$ prisms.
-Otherwise let $B$ be the accepting budget. For each $Q$ with
-$\#Q\le\#U/C$ we have $\#Q\le B/(2K)$. Failure at $B/2$ and the
-preceding implication force $\eta(Q)>\tau/K$. Consequently
-$\eta(U)\le\tau\le C\eta(Q)$. Taking the infimum proves
+Otherwise let $B$ be the accepting budget. For each $\QQ_{\mathrm{cmp}}$ with
+$\#\QQ_{\mathrm{cmp}}\le\#\mathcal U/C$ we have $\#\QQ_{\mathrm{cmp}}\le B/(2K)$. Failure at $B/2$ and the
+preceding implication force $\eta(\QQ_{\mathrm{cmp}})>\tau/K$. Consequently
+$\eta(\mathcal U)\le\tau\le C\eta(\QQ_{\mathrm{cmp}})$. Taking the infimum proves
 \eqref{gen:instance-eq}, including a last mesh with zero estimator.
 \end{proof}
 
 \subsection{Cost of a phase}
-Let $N=\#F$ and let one tree operation or fixed-degree polynomial
+Let $N=\#\F$ and let one tree operation or fixed-degree polynomial
 operation have unit cost. Lemma~\ref{gen:finite-work} prepares the
 local and pair contributions in $O(N\log^2(2+N))$ operations with
 $O(N)$ calls for fine-slab weights and $O(N)$ evaluations of $d(I)$.
@@ -2929,7 +2924,7 @@ one budget to the next. The cap increases, the price decreases and
 the choices on ties are fixed. The executed patches form one growing
 prefix, even if the previous budget suspended the search. Thus the
 total number of roots initialized and patches performed is at most
-$C\sum_I\#H_I\lesssim N\log(2+N)$. For completeness, store at each
+$C\sum_I\#\T_I^{\mathrm{ov}}\lesssim N\log(2+N)$. For completeness, store at each
 blocked leaf one pointer to a coarser blocking neighbor, with a fixed
 tie rule. A leaf with an executable patch has no outgoing pointer.
 Generations strictly decrease along the pointers. Keep an incidence
@@ -2958,16 +2953,16 @@ last hypothesis includes evaluation of temporal $H^{-1}(\Omega)$
 oscillations and integrated local spatial projection errors.
 
 If each nested refinement increases the previous size by at most
-a fixed factor, $N=\#F_j$ may be replaced by the accepted prism
+a fixed factor, $N=\#\F_j$ may be replaced by the accepted prism
 count $N_{j+1}=\#\QQ_{j+1}$ in the preceding bounds. Indeed,
-$\#F_j\le C_0N_j$ by the uniform iteration bound, and the acceptance
+$\#\F_j\le C_0N_j$ by the uniform iteration bound, and the acceptance
 budget estimate then gives $N_{j+1}\le G N_j$ for a fixed $G\ge1$.
 Choose $L$ such that $C\mu^L<1$ in \eqref{gen:instance-eq}. From a
 positive level $j$ there is $1\le t\le L$ with
 $\eta_{j+t}<\eta_j/C$, including the case that the first zero
 estimator is attained earlier. By \eqref{gen:instance-eq} at level
 $j$, $N_{j+t}>N_j/C$, while $N_{j+t}\le G^{t-1}N_{j+1}$.
-Thus $\#F_j\lesssim N_{j+1}$, as asserted.
+Thus $\#\F_j\lesssim N_{j+1}$, as asserted.
 
 
 
