@@ -121,29 +121,26 @@ coarsening. On the last slab put $\T_I^+=\T_I$. We write
 $\T\vee \T'$ for the coarsest common refinement of two spatial meshes.
 The order $\T\preceq T'$ means that $\T'$ refines $T$; we use the
 same convention for space--time meshes and temporal partitions.
-For temporal partitions, $\mathcal I\wedge\mathcal J$ denotes their
-largest common coarsening in the fixed $m$-section forest.
 For fixed $\Const{grad}\ge1$ and $\Const{rCFL}>0$ require
 \begin{equation}\label{model:admissible}
-  |I^+|\le\Const{grad}|I|\quad(I^+\text{ exists}),\qquad
+  |I^+|\le\Const{grad}|I|\quad(\text{if }I^+\text{ exists}),\qquad
   \max_{T\in\T_I^+}\operatorname{diam}(T)^2\le\Const{rCFL}|I|
        \quad(I\in\I_\QQ).
 \end{equation}
-The initial mesh satisfies these inequalities. Write $\mathbb Q(\QQ_0)$
+We assume that the initial mesh $\QQ_0$ satisfies these inequalities. Write $\mathbb Q(\QQ_0)$
 for its admissible refinements by the stated subdivisions with
-conforming spatial meshes and \eqref{model:admissible}. Interval
-meshes used for comparison in one spatial dimension may be ungraded.
+conforming spatial meshes and \eqref{model:admissible}. 
 For any admissible $\QQ$, define $\mathbb Q(\QQ)$ in the same way
 with $\QQ$ as the starting mesh.
-We measure the best attainable estimator at a prism budget $N$ by
+Given an error estimator $eta$ (see next section), we measure the best attainable estimator at a prism budget $N$ by
 \begin{equation}\label{inst:best}
  \sigma(N)=\inf\{\eta(\QQ):\QQ\in\mathbb Q(\QQ_0),\ \#\QQ\le N\},
  \qquad \inf\varnothing=+\infty .
 \end{equation}
 
 \subsection{Radau solution and error estimators}
-Let $S(M)=\SS p_0(M)=V\cap\{v:v|_T\in\PP p(T),\ T\in M\}$ and
-let $P_M$ be the spatial $L^2$ projection onto $S(M)$. With
+Let $S(\T)=\SS p_0(\T)=V\cap\{v:v|_T\in\PP p(T),\ T\in \T\}$ and
+let $P_M$ be the spatial $L^2$ projection onto $S(\T)$. With
 $h_M|_T=|T|^{1/n}$ we assume the uniform estimates
 \begin{equation}\label{model:projectors}
  \|h_M^{-1}P_Mv\|_H\le C_{\rm stb}\|h_M^{-1}v\|_H\quad(v\in H),
@@ -267,7 +264,7 @@ respectively, acting pointwise in time. For any time node $I$ put
 \begin{equation}\label{gen:sp-weight}
  e_I(T)=\|(1-D_T)\nabla u_F\|_{I\times T}^2
        +|T|^{2/n}\|(1-\pi_T^p)f\|_{I\times T}^2,
- \qquad E_I(M)=\sum_{T\in M}e_I(T).
+ \qquad E_I(\T)=\sum_{T\in \T}e_I(T).
 \end{equation}
 If $F_J$ is the spatial mesh on a fine time leaf $J$, the squared
 local errors and leaf sums used by the search are
@@ -276,7 +273,7 @@ local errors and leaf sums used by the search are
  \sum_{\substack{J\in\I_F,\ J\subseteq I\\
                    T\text{ internal in the spatial tree of }F_J}}
  e_J(T),\qquad
- \widehat E_I(M)=\sum_{T\in M}\widehat e_I(T).
+ \widehat E_I(\T)=\sum_{T\in \T}\widehat e_I(T).
 \end{equation}
 Here $T$ is internal when it has been bisected in forming $F_J$.
 An empty sum has value zero.
@@ -310,7 +307,7 @@ Increase $W$ by one per executed patch. If the next step would give
 $W>B$, suspend the search before changing any penalty or mesh and
 discard the time node for this budget. Let $\Lambda$ bound the
 number of cells in a patch. Since each bisection adds one leaf,
-$W\le\#M\le\Lambda W$ at every prefix. On every retained node store
+$W\le\#\T\le\Lambda W$ at every prefix. On every retained node store
 the stopping mesh $M_I$, its cost $W_I$ and its leaf sum. Fix an
 order for ties. Searches can resume from their existing prefixes
 when the budget is doubled and the price decreases.
@@ -517,7 +514,7 @@ comparison argument.
 
 The cost $W$ counts the roots plus executed patches, whereas the
 paper's complexity counts spatial leaves. Bounded patch cardinality
-$\Lambda$ gives $W\le\#M\le\Lambda W$. At the first prefix $M_I$
+$\Lambda$ gives $W\le\#\T\le\Lambda W$. At the first prefix $M_I$
 whose maximum priority is at most $\beta$, the comparison we need is
 \begin{equation}\label{overview:price}
  \widehat E_I(M_I)+\beta W(M_I)
@@ -571,7 +568,7 @@ estimator on all possible reduced endpoint meshes.
 A competitor $Q$ can refine time more deeply than $F$ in some regions
 and less deeply in others. Its time partition need not be a tiling
 by nodes of the search forest. The common coarsening
-$\mathcal I_Q\wedge\mathcal I_F$ is such a tiling and preserves the
+$\mathcal I_Q\LCC\mathcal I_F$ is such a tiling and preserves the
 forward grading. Overlaying the competitor's spatial meshes and
 then intersecting with the finite search forests gives comparison
 cores with total cost $O(\#Q)$ and squared error controlled by
@@ -607,8 +604,8 @@ Let $\Omega=(-1,1)^2\setminus([0,1)\times(-1,0])$ and $\tend=1$.
 We set $f=1$ and $u_0=1$ and impose homogeneous Dirichlet data on
 $(0,1]\times\partial\Omega$.
 The initial value belongs to $L^2(\Omega)$. On a mesh $\QQ$,
-write $M$ for the triangulation on its first slab and $P_M$ for the
-spatial $L^2$ projection onto $\SS 1_0(M)$. We prescribe
+write $\T$ for the triangulation on its first slab and $P_M$ for the
+spatial $L^2$ projection onto $\SS 1_0(\T)$. We prescribe
 $u_{\QQ}(0)=P_M1$ by the consistent mass matrix. We use degree $p=1$
 in space and $k=2$ in time. At an interface the right Radau value
 belongs to the common spatial space of the two slabs and supplies
@@ -637,7 +634,7 @@ $\|u-u_\QQ\|_{\X}\lesssim\eta_{\rm aug}(\QQ)
 \lesssim\|u-u_\QQ\|_{\X}$ with the mesh dependence of the efficiency
 bound in Theorem~\ref{radau:thm:reliability_efficiency}.
 This argument applies separately to each
-choice of $M$.
+choice of $\T$.
 
 For the spatial tree search on a candidate first slab we use a local
 approximation error for the initial datum. Let $m_T$ denote the number
@@ -651,10 +648,10 @@ of vertices of a triangle $T$ on $\partial\Omega$, and set
 Indeed, if $d_i=1-v(z_i)$, the squared norm equals
 $|T|\big(\sum_i d_i^2+(\sum_i d_i)^2\big)/12$. At its minimum the
 free values are $-m_T/(4-m_T)$ and the prescribed values are one.
-For a conforming triangulation $M$ this gives
+For a conforming triangulation $\T$ this gives
 \[
- \sum_{T\in M}e_0(T)\le\|1-P_M1\|_{L^2(\Omega)}^2
-       \le \tfrac32\sum_{T\in M}e_0(T).
+ \sum_{T\in \T}e_0(T)\le\|1-P_M1\|_{L^2(\Omega)}^2
+       \le \tfrac32\sum_{T\in \T}e_0(T).
 \]
 The lower bound follows by restricting $P_M1$ to the elements. For
 the upper bound choose the continuous affine finite element function
@@ -1683,9 +1680,9 @@ one-dimensional comparison meshes.
 		|T^+|^{2/n}\norm{r_Q}{L^2(Q)}^2
 		+\sum_{F\in\F(T)\cap\F(\Omega)}|T^+|^{1/n}\norm{j_{I,F}}{L^2(I\times F)}^2\Bigr).
 	\end{align*}
-	Set $\Lambda_\wedge\coloneqq\max_{Q\in\QQ}h_\QQred|_Q/h_\QQ|_Q$ and write $r_Q^{\mathrm{loc}}\coloneqq\Pi_Q^{\mathrm{loc}}f-\partial_tu_\QQ+\Delta u_\QQ$ for the polynomial residual.
-	For the element bubble $b_T$, a spatial inverse estimate bounds the $L^2(V)$ norm of $|T^+|^{2/n}b_T r_Q^{\mathrm{loc}}$ by $\Lambda_\wedge$ times the weighted $L^2$ norm of $r_Q^{\mathrm{loc}}$, up to shape-regularity and polynomial-degree constants.
-	Testing the physical residual with the sum of these bubble functions controls the volume terms by $\Lambda_\wedge\norm{\operatorname{Res}_\QQ}{L^2(V^*)}$ and the data remainder in~\eqref{radau:eqn:spatial_oscillation}.
+	Set $\Lambda_\LCC\coloneqq\max_{Q\in\QQ}h_\QQred|_Q/h_\QQ|_Q$ and write $r_Q^{\mathrm{loc}}\coloneqq\Pi_Q^{\mathrm{loc}}f-\partial_tu_\QQ+\Delta u_\QQ$ for the polynomial residual.
+	For the element bubble $b_T$, a spatial inverse estimate bounds the $L^2(V)$ norm of $|T^+|^{2/n}b_T r_Q^{\mathrm{loc}}$ by $\Lambda_\LCC$ times the weighted $L^2$ norm of $r_Q^{\mathrm{loc}}$, up to shape-regularity and polynomial-degree constants.
+	Testing the physical residual with the sum of these bubble functions controls the volume terms by $\Lambda_\LCC\norm{\operatorname{Res}_\QQ}{L^2(V^*)}$ and the data remainder in~\eqref{radau:eqn:spatial_oscillation}.
 	Weighted face-bubble tests, the volume estimate, and bounded patch
 overlap establish the corresponding bound for the flux jumps.
 Here neighboring cell sizes are comparable by shape regularity for
@@ -1695,7 +1692,7 @@ constant depending on $\rho_\QQ$.
 	Together, these estimates prove spatial efficiency,
 	\begin{align}\label{radau:eqn:spatial_efficiency}
 		\eta_x(\QQ)
-		\lesssim\Lambda_\wedge\bigl(\norm{\operatorname{Res}_\QQ}{L^2(V^*)}
+		\lesssim\Lambda_\LCC\bigl(\norm{\operatorname{Res}_\QQ}{L^2(V^*)}
 		+\operatorname{osc}_x(f,\QQ)\bigr).
 	\end{align}
 	Together with~\eqref{radau:eqn:temporal_efficiency} and~\eqref{radau:eqn:error_residual_equivalence}, this proves efficiency with the stated mesh-size dependence.
@@ -2751,12 +2748,12 @@ Evaluation of $d(I)$ is a separate source query.
 \subsection{Comparison of the priced search with arbitrary meshes}
 \label{gen:price-section}
 Fix a competitor $Q\in\mathbb Q(\QQ_0)$ and write
-$\mathcal C=\mathcal I_Q\wedge\mathcal I_F$ for the largest
+$\mathcal C=\mathcal I_Q\LCC\mathcal I_F$ for the largest
 common coarsening of its temporal partition with the fine partition.
 It is obtained by intersecting their internal node sets.
 \begin{lemma}[Restriction to the fine time forest]\label{gen:time-meet}
 For every admissible competitor $Q$, the partition
-$\mathcal C=\mathcal I_Q\wedge\mathcal I_F$ has the original forward
+$\mathcal C=\mathcal I_Q\LCC\mathcal I_F$ has the original forward
 grading, consists of nodes from the temporal forest of $F$, and satisfies
 \begin{equation}\label{gen:meet-score}
        T_F(\mathcal C)\lesssim \eta(Q)^2+\eta(F)^2 .
