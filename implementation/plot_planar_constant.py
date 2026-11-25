@@ -83,6 +83,7 @@ def compare(adaptive, uniform, fit_min, tolerance):
     if all(c is not None for c in costs):
         print(f'At eta <= {tolerance:g}, the minimum recorded counts are {costs[0]} adaptive '
               f'and {costs[1]} uniform prisms (ratio {costs[1]/costs[0]:.3f}).')
+    uniform_fit = None
     if len(fits) >= 2:
         n, adaptive_eta, uniform_eta = np.array(fits).T
         print('Least-squares fits log eta = a - s log N at identical accepted adaptive budgets')
@@ -93,7 +94,9 @@ def compare(adaptive, uniform, fit_min, tolerance):
             defect = np.sum((np.log(values) - intercept - slope*np.log(n))**2)
             r2 = 1 - defect/total if total else float('nan')
             print(f'  {method:17s} s = {-slope:.5f}, R² = {r2:.5f}')
-    return sizes, eta_uniform
+            if method == 'uniform envelope':
+                uniform_fit = (np.array([n.min(), n.max()]), slope, intercept)
+    return sizes, eta_uniform, uniform_fit
 
 
 def read_profile(filename, final):
@@ -108,7 +111,7 @@ def read_profile(filename, final):
     return slabs
 
 
-def plot(adaptive, uniform, sizes, envelope, profile, destination):
+def plot(adaptive, sizes, envelope, uniform_fit, profile, destination, reference_rate=Fraction(1, 4)):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -116,14 +119,24 @@ def plot(adaptive, uniform, sizes, envelope, profile, destination):
     blue, ochre, slate = '#195983', '#af5323', '#56666e'
     fig, (left, right) = plt.subplots(1, 2, figsize=(8.7, 3.5), constrained_layout=True)
     left.step(sizes, envelope, where='post', label='Best uniform product', color=ochre, lw=1.6)
-    # On this forest diam(T)^2 = 12/(number of triangles) and dt = 1/(number of slabs).
-    parabolic = sorted((r for r in uniform if r.triangles == 6*r.slabs), key=lambda r: r.prisms)
-    if parabolic:
-        left.plot([r.prisms for r in parabolic], [r.eta for r in parabolic],
-                  's--', color=slate, mfc='white', ms=4, lw=1, label=r'Uniform, $\mathrm{diam}(T)^2=2\tau$')
+    if uniform_fit is not None:
+        budgets, slope, intercept = uniform_fit
+        left.plot(budgets, np.exp(intercept + slope*np.log(budgets)), '--',
+                  color=slate, lw=1.2, label=fr'Uniform fit, $N^{{{slope:.3f}}}$')
     counts = [r.prisms for r in adaptive]
-    left.plot(counts, [r.eta for r in adaptive], 'o-', color=blue, mfc='white', ms=4,
+    errors = [r.eta for r in adaptive]
+    left.plot(counts, errors, 'o-', color=blue, mfc='white', ms=4,
               lw=1.4, label='Adaptive')
+    if min(counts) < max(counts):
+        # Anchor the guide just below the adaptive point nearest its start.
+        guide_counts = min(counts) * (max(counts) / min(counts))**np.array([.34, .92])
+        anchor = np.argmin(np.abs(np.log(counts / guide_counts[0])))
+        guide_errors = .93 * errors[anchor] * (guide_counts / counts[anchor])**(-float(reference_rate))
+        left.plot(guide_counts, guide_errors, ':', color='#42474b', lw=1.3)
+        left.annotate(fr'$N^{{-{reference_rate}}}$',
+                      xy=(np.sqrt(np.prod(guide_counts)), np.sqrt(np.prod(guide_errors))),
+                      xytext=(0, -16), textcoords='offset points', ha='center', va='top',
+                      color='#42474b', fontsize=9)
     left.set(xscale='log', yscale='log', xlabel=r'Space–time prisms $N$',
              ylabel=r'Augmented estimator $\eta_{\mathrm{aug}}$')
     left.legend(frameon=False, fontsize=8)
@@ -166,11 +179,15 @@ def main():
     parser.add_argument('--profile', type=Path, help='Final accepted slab profile with a,b,triangles')
     parser.add_argument('--fit-min', type=int, default=600, help='Minimum matched budget for slope estimates')
     parser.add_argument('--tolerance', type=float, default=1., help='Common estimator target for the cost comparison')
+    parser.add_argument('--reference-rate', type=Fraction, default=Fraction(1, 4),
+                        help='Positive exponent s for the N^(-s) guide (default: 1/4).')
     args = parser.parse_args()
+    if args.reference_rate <= 0:
+        parser.error('The reference rate must be positive.')
     adaptive, uniform = read_results(args.csv)
-    sizes, envelope = compare(adaptive, uniform, args.fit_min, args.tolerance)
+    sizes, envelope, uniform_fit = compare(adaptive, uniform, args.fit_min, args.tolerance)
     profile = read_profile(args.profile, adaptive[-1]) if args.profile else None
-    plot(adaptive, uniform, sizes, envelope, profile, args.figure)
+    plot(adaptive, sizes, envelope, uniform_fit, profile, args.figure, args.reference_rate)
 
 
 if __name__ == '__main__':

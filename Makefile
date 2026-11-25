@@ -4,7 +4,7 @@ export MPLCONFIGDIR := $(CURDIR)/.cache/matplotlib
 export PYTHONDONTWRITEBYTECODE := 1
 
 .DEFAULT_GOAL := paper
-.PHONY: paper plots mesh-plots mesh-data data reproduce check smoke
+.PHONY: paper plots mesh-plots mesh-data data reproduce zero-initial check smoke
 
 # Build from the supplied figure without rerunning the experiment.
 paper:
@@ -37,6 +37,13 @@ data:
 
 reproduce: data
 	$(MAKE) plots PYTHON="$(PYTHON)"
+
+# Repeat with u_0=0, keeping the paper's unit-initial-data results intact.
+zero-initial:
+	mkdir -p output/planar_zero_initial "$(MPLCONFIGDIR)"
+	$(PYTHON) implementation/example_planar_constant.py --initial-value 0 --sequence both --max-prisms 98304 --csv output/planar_zero_initial/constant_mixed.csv --profile output/planar_zero_initial/constant_final_slabs.csv --mesh-dir output/planar_zero_initial/meshes
+	$(PYTHON) implementation/plot_planar_constant.py output/planar_zero_initial/constant_mixed.csv output/planar_zero_initial/constant_mixed_rates.pdf --profile output/planar_zero_initial/constant_final_slabs.csv --reference-rate 1/2
+	$(PYTHON) implementation/plot_planar_meshes.py output/planar_zero_initial/meshes/constant_mesh_level_02.npz output/planar_zero_initial/meshes/constant_mesh_level_04.npz --output-dir output/planar_zero_initial --slice-times 0 1/16 1/4 3/4
 
 check:
 	$(PYTHON) -m unittest discover -s implementation -p 'test_*.py' -v

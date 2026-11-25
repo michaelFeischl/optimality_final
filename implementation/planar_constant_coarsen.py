@@ -103,7 +103,7 @@ class _IntervalData:
     right: np.ndarray
 
 
-def _fine_weights(names, field, duration, initial):
+def _fine_weights(names, field, duration, initial_value2):
     """Merge gradient means/variances on the forest; constant forcing has zero oscillation."""
     internal = sorted(_ancestors(names), key=lambda n:n.count('.'), reverse=True)
     all_names = list(names)+internal
@@ -113,8 +113,8 @@ def _fine_weights(names, field, duration, initial):
     mean[:count] = field
     variance = np.zeros(len(all_names))
     init_sum = np.zeros(len(all_names))
-    if initial:
-        init_sum[:count] = [_initial_weight(name) for name in names]
+    if initial_value2:
+        init_sum[:count] = [initial_value2*_initial_weight(name) for name in names]
     initial_base = init_sum[:count].sum()
     levels = {}
     for name in internal:
@@ -127,12 +127,12 @@ def _fine_weights(names, field, duration, initial):
         diff = mean[a]-mean[b]
         extra = np.einsum('icd,c,icd->i',diff,_LEGENDRE_WEIGHTS,diff)
         variance[p] = variance[a]+variance[b]+duration*(2.**(-1-generation)/4)*extra
-        if initial:
+        if initial_value2:
             init_sum[p] = init_sum[a]+init_sum[b]
     weights = {name:float(variance[i]) for i,name in enumerate(internal,count)}
-    if initial:
+    if initial_value2:
         for name in internal:
-            weights[name] += max(0.,_initial_weight(name)-init_sum[index[name]])
+            weights[name] += max(0.,initial_value2*_initial_weight(name)-init_sum[index[name]])
     return weights, float(initial_base)
 
 
@@ -171,7 +171,8 @@ class MixedCoarsening(ConformingCoarsening):
                 names = tuple(slab.names)
                 coef = _STAGE_TO_LEGENDRE @ slab.gradients
                 total = s*np.einsum('i,icd,c,icd->',slab.areas,coef,_LEGENDRE_WEIGHTS,coef)
-                weights, base = _fine_weights(names,coef,s,left == self.start)
+                initial_value2 = sol.initial_value**2 if left == self.start else 0.
+                weights, base = _fine_weights(names,coef,s,initial_value2)
                 self.initial_base += base
             else:
                 stride = (right-left)/4

@@ -130,9 +130,17 @@ def independent_indicators(mesh,coarse,poly,dt):
 
 class ConstantDataTests(unittest.TestCase):
     def test_modal_error_against_space_time_quadrature(self):
+        for initial_value in (0., 1.):
+            with self.subTest(initial_value=initial_value):
+                self.check_modal_error(initial_value)
+
+    def check_modal_error(self, initial_value):
         cells = uniform(3)
         path = [((0.,.25),cells),((.25,1.),uniform(2))]
-        result = solve(path)
+        result = solve(path, initial_value=initial_value)
+        if initial_value == 0:
+            np.testing.assert_array_equal(result.slabs[0].nodal[:, 0], 0.)
+            self.assertEqual(result.initial_error2, 0.)
         # Independently integrate the exact ODE moment minus the computed
         # polynomial in physical time, using a Duffy rule anchored at vertex b.
         q,w = leggauss(24)
@@ -151,7 +159,7 @@ class ConstantDataTests(unittest.TestCase):
             lagrange = np.array([3*(q-1/3)*(q-1),-4.5*q*(q-1),1.5*q*(q-1/3)])
             t = a+(b-a)*q
             decay = np.exp(-2*np.pi**2*t)
-            exact = (4/np.pi**2)*(decay+(1-decay)/(2*np.pi**2))
+            exact = (4/np.pi**2)*(initial_value*decay+(1-decay)/(2*np.pi**2))
             total += (b-a)*np.dot(w,(exact-mode@lagrange)**2)
         self.assertAlmostEqual(modal_error(path,result),np.sqrt(total),places=13)
 

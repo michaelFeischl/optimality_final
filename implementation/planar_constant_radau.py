@@ -1,4 +1,4 @@
-"""Mixed-mesh P1-space, quadratic-time Radau solver for f=u0=1 on the L-shape.
+"""Mixed-mesh P1-space, quadratic-time Radau solver for constant data on the L-shape.
 
 A path is an ordered list [(physical_time_interval, {NVB_leaf_name: Triangle})].
 The six binary root identifiers refer to planar_radau.lshape_roots().
@@ -259,6 +259,7 @@ class Solution:
     initial_error2: float
     residual_eta: float
     eta: float
+    initial_value: float = 1.
 
 
 def _indicators(g,c,dt,nodal,gradients):
@@ -288,12 +289,12 @@ def _indicators(g,c,dt,nodal,gradients):
     return space,temporal
 
 
-def solve(path):
+def solve(path, *, initial_value=1.):
     """Return the full residual estimator, unresolved initial datum, and stages.
 
     Slab arrays follow names in the input mesh dictionary. nodal[T,j,i] is
     the value at vertex i (a,newest,b) at stage j (0,1/3,1). Gradients are
-    physical. eta² = residual_eta² + ||1 - u_h(0)||²_{L²(Omega)}.
+    physical. eta² = residual_eta² + ||u_0 - u_h(0)||²_{L²(Omega)}.
     """
     if not path or path[0][0][0] != 0:
         raise ValueError("The time partition must start at zero")
@@ -307,7 +308,13 @@ def solve(path):
         g = _geometry(meshes[i])
         c = _geometry(_joint(meshes[i],meshes[min(i+1,len(path)-1)]))
         if previous is None:
-            incoming,initial = _initial_projection(g)
+            if initial_value == 0:
+                incoming = np.zeros(g.size)
+                initial = np.zeros(len(g.names))
+            else:
+                incoming,initial = _initial_projection(g)
+                incoming = initial_value*incoming
+                initial = initial_value**2*initial
         else:
             incoming = _inclusion(previous,g).up(outgoing)
             initial = np.zeros(len(g.names))
@@ -321,4 +328,4 @@ def solve(path):
         previous = c
     error2 = float(slabs[0].initial_eta2.sum())
     eta2 = float(sum(s.space_eta2.sum()+s.time_eta2.sum() for s in slabs))
-    return Solution(slabs,error2,np.sqrt(eta2),np.sqrt(eta2+error2))
+    return Solution(slabs,error2,np.sqrt(eta2),np.sqrt(eta2+error2),initial_value)

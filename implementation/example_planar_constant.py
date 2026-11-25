@@ -1,8 +1,9 @@
-"""Mixed planar Radau experiment with unit load and unit L2 initial data on an L shape."""
+"""Mixed planar Radau experiment with unit load and constant initial data on an L shape."""
 
 import argparse
 import csv
 from fractions import Fraction
+from functools import partial
 from math import sqrt
 from pathlib import Path
 
@@ -47,7 +48,7 @@ def record(method, phase, path, solution, steps=0, fine_count=0, time_marks=0,
     return dict(zip(FIELDS,values))
 
 
-def uniform_results(cap):
+def uniform_results(cap, *, initial_value=1.):
     """All independently chosen admissible uniform spatial and temporal levels up to cap."""
     level = 0
     while len(uniform_cells(INITIAL_GENERATION))*4**level <= cap:
@@ -55,15 +56,15 @@ def uniform_results(cap):
         generation = max(INITIAL_GENERATION,floor_generation(dt,REVERSE_CFL))
         while (6*2**generation)*4**level <= cap:
             path = uniform_path(generation,level)
-            yield record('uniform',0,path,solve(path))
+            yield record('uniform',0,path,solve(path,initial_value=initial_value))
             generation += 1
         level += 1
 
 
-def planar_operations():
+def planar_operations(initial_value=1.):
     """Instantiate the Section 2 algorithm with the Section 4 augmented estimator."""
     return RadauOperations(
-        solve=solve,
+        solve=solve if initial_value == 1 else partial(solve, initial_value=initial_value),
         estimator_squared=lambda solution: solution.eta**2,
         indicators=indicators,
         refine=lambda path, marks: refine_with_marks(path, marks, GRADING, REVERSE_CFL),
@@ -74,9 +75,9 @@ def planar_operations():
 
 
 def adaptive_results(cap, theta=.5, reduction=.65, acceptance=.82, final_profile=None,
-                     accepted_mesh=None):
+                     accepted_mesh=None, *, initial_value=1.):
     initial = uniform_path(INITIAL_GENERATION, 0)
-    levels = optimal(initial, planar_operations(), theta=theta,
+    levels = optimal(initial, planar_operations(initial_value), theta=theta,
                      reduction=reduction, acceptance=acceptance)
     for state in levels:
         if accepted_mesh:
@@ -109,6 +110,8 @@ def main():
                         help='Stop at the first accepted adaptive size at or above this number. '
                              'With --sequence uniform, enumerate through this budget.')
     parser.add_argument('--sequence',choices=('uniform','adaptive','both'),default='both')
+    parser.add_argument('--initial-value', type=float, default=1.,
+                        help='Constant initial value u_0 (default: 1). The load is always 1.')
     parser.add_argument('--csv',type=Path,required=True)
     parser.add_argument('--profile',type=Path,help='Write the last accepted adaptive slab profile.')
     parser.add_argument('--mesh-dir', type=Path,
@@ -135,8 +138,9 @@ def main():
         for method in ('adaptive','uniform'):
             if args.sequence not in ('both',method):
                 continue
-            rows = adaptive_results(cap, final_profile=profile, accepted_mesh=save_mesh) \
-                if method=='adaptive' else uniform_results(cap)
+            rows = adaptive_results(cap, final_profile=profile, accepted_mesh=save_mesh,
+                                    initial_value=args.initial_value) \
+                if method=='adaptive' else uniform_results(cap, initial_value=args.initial_value)
             for row in rows:
                 writer.writerow(row)
                 stream.flush()

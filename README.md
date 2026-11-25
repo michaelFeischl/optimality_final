@@ -87,6 +87,12 @@ after the computation succeeds. `make reproduce` then redraws all figures. The n
 (degrees, initial mesh, grading, reverse CFL, marking, reduction, and acceptance)
 are set in `implementation/example_planar_constant.py` and its solver modules.
 
+For the companion run with zero initial data and the same unit load, use
+`make zero-initial PYTHON=.venv/bin/python`. It writes the data and the
+three figures to `output/planar_zero_initial/`. The rate panel uses an
+$N^{-1/2}$ reference guide, and the detailed mesh figure samples four
+distinct slabs of accepted level 4.
+
 To recompute only the smaller accepted meshes used in the 3D figures:
 
 ```sh

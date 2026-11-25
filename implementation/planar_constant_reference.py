@@ -13,13 +13,12 @@ from planar_radau import quadrature
 EIGENVALUE = 2*pi*pi
 INITIAL_MOMENT = 4/pi**2
 STATIONARY = INITIAL_MOMENT/EIGENVALUE
-TRANSIENT = INITIAL_MOMENT-STATIONARY
 _TO_LEGENDRE = np.linalg.inv(legendre(RADAU))
 
 
-def exact_moment(t):
+def exact_moment(t, *, initial_value=1.):
     """Integral of u(t,x,y)*sin(pi*x)*sin(pi*y) over the three-square L."""
-    return STATIONARY+TRANSIENT*np.exp(-EIGENVALUE*t)
+    return STATIONARY+(initial_value*INITIAL_MOMENT-STATIONARY)*np.exp(-EIGENVALUE*t)
 
 
 @lru_cache(maxsize=128)
@@ -75,12 +74,13 @@ def modal_error(path, solution, order=14):
     """
     if order < 2 or len(path)!=len(solution.slabs):
         raise ValueError("Invalid quadrature order or different path and solution sizes")
+    transient = solution.initial_value*INITIAL_MOMENT-STATIONARY
     total = 0.
     for ((a,b),_), slab in zip(path,solution.slabs):
         dt = float(b-a)
         weights = _weights(slab.names,order)
         discrete = _TO_LEGENDRE @ np.einsum('esv,ev->s',slab.nodal,weights)
-        difference = TRANSIENT*exp(-EIGENVALUE*float(a))*_exp_coefficients(dt)
+        difference = transient*exp(-EIGENVALUE*float(a))*_exp_coefficients(dt)
         difference[0] += STATIONARY
         difference[:3] -= discrete
         total += dt*np.sum(difference**2/(2*np.arange(len(difference))+1))

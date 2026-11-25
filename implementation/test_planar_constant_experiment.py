@@ -19,6 +19,16 @@ def physical_boundary(side):
 
 
 class PlanarConstantExperimentTests(unittest.TestCase):
+    def test_zero_initial_data_measured_cycles(self):
+        adaptive = list(experiment.adaptive_results(110, initial_value=0.))
+        uniform = list(experiment.uniform_results(110, initial_value=0.))
+        self.assertGreaterEqual(len(adaptive), 3)
+        self.assertGreaterEqual(adaptive[-1]['prisms'], 110)
+        self.assertEqual(adaptive[0]['eta'], uniform[0]['eta'])
+        for row in adaptive + uniform:
+            self.assertEqual(row['initial_error'], 0.)
+            self.assertEqual(row['eta'], row['residual_eta'])
+
     def check_admissibility(self, path):
         self.assertEqual(path[0][0][0], 0)
         self.assertEqual(path[-1][0][1], 1)

@@ -6,6 +6,7 @@ time transformation. Detail views give all triangles on four selected slabs.
 """
 
 import argparse
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -92,7 +93,6 @@ def time_label(t):
         return '0'
     if t == 1:
         return '1'
-    from fractions import Fraction
     f = Fraction(float(t)).limit_denominator(4**12)
     return str(f)
 
@@ -114,7 +114,7 @@ def save(fig, filename):
     print(filename)
 
 
-def plot_meshes(snapshots, directory):
+def plot_meshes(snapshots, directory, slice_times=(0, 1/64, 1/16, .75)):
     plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 10,
                          'text.color': INK, 'axes.labelcolor': INK,
                          'xtick.color': INK, 'ytick.color': INK,
@@ -147,9 +147,8 @@ def plot_meshes(snapshots, directory):
     save(fig, directory / 'constant_spacetime_meshes.pdf')
 
     # Pick first, early, intermediate and final slabs using physical time.
-    targets = [0, 1/64, 1/16, .75]
-    selected = [min(np.searchsorted(finest['times'], t, side='right')-1,
-                    len(finest['times'])-2) for t in targets]
+    selected = [min(np.searchsorted(finest['times'], float(t), side='right')-1,
+                    len(finest['times'])-2) for t in slice_times]
     if len(set(selected)) != 4:
         raise ValueError('The detailed snapshot must resolve four distinct selected slabs.')
     fig = plt.figure(figsize=(10, 8.2), facecolor='white')
@@ -177,9 +176,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('snapshots', nargs=2, type=Path, help='Two accepted levels, coarser first.')
     parser.add_argument('--output-dir', type=Path, default=Path('output/planar'))
+    parser.add_argument('--slice-times', nargs=4, type=Fraction,
+                        default=(0, 1/64, 1/16, .75),
+                        help='Four physical times in distinct slabs of the finer snapshot.')
     args = parser.parse_args()
+    if not 0 <= min(args.slice_times) <= max(args.slice_times) <= 1:
+        parser.error('Slice times must lie in [0, 1].')
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    plot_meshes([read_snapshot(p) for p in args.snapshots], args.output_dir)
+    plot_meshes([read_snapshot(p) for p in args.snapshots], args.output_dir, args.slice_times)
 
 
 if __name__ == '__main__':
