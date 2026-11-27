@@ -261,15 +261,12 @@ For a leaf $T$, the priority with local weight $\widehat e_I(T)$ proposed in~\ci
  \quad\text{if }\widehat e_I(T)>0,\qquad \mathfrak p(T)=0\quad\text{otherwise}.
 \end{equation}
 Following~\cite{inst:BFV}, we call a patch of spatial elements an \emph{executable necessary patch}, if it can be bisected conformingly and must
-be bisected in every target in the search class that bisects the marked
-leaf. For example, such a patch exists at the end of every mesh closure refinement chain. Use~\cite[Example~2]{inst:BFV} in the plane and
-Lemma~\ref{gen:highd-star} below for $d>3$.
-Use linear-cost completion for overlays if the search class requires it.
+be bisected in every conforming closure that bisects the marked leaf. For example, such a patch exists at the end of every mesh closure refinement chain. 
 
 \begin{algorithmic}[1]
 \State Skip $I$ for this budget if $\#\T_I^{\mathrm{floor}}>B$.
-\State Initialize the mesh at $\T_I^{\mathrm{floor}}$ with
-       $W=\#\T_I^{\mathrm{floor}}$ and $\nu(\cdot)=0$, or resume its saved state.
+\State Initialize the mesh at $\T_I^{\mathrm{sel}}=\T_I^{\mathrm{floor}}$ with
+       $W=\#\T_I^{\mathrm{floor}}$ and $\nu(\cdot)=0$, or resume its saved state in case the search already ran with a smaller budget $B$.
 \While{$\max\mathfrak p>\beta$}
   \State If $W+1>B$, save the state and skip $I$ for this budget.
   \State Mark a leaf $T$ of maximum priority and choose one executable
@@ -278,7 +275,7 @@ Use linear-cost completion for overlays if the search class requires it.
   \State Bisect the patch, let each child $T''$ of a bisected parent $T'$ inherit $\nu(T''):=\nu(T')$,
          and increment $W$.
 \EndWhile
-\State Save the state and retain $I$ with mesh $\T_I^{\mathrm{sel}}$,
+\State Save the state and retain $I$ with the corresponding selected mesh $\T_I^{\mathrm{sel}}$,
        cost $W_I=W$, and leaf sum $\widehat E_I(\T_I^{\mathrm{sel}})$.
 \end{algorithmic}
 
