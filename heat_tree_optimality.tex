@@ -24,6 +24,8 @@
 \usepackage{stmaryrd} %SCR, LCC
 \usepackage{subcaption}
 \usepackage{bbm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \DeclareMathOperator*{\argmin}{arg\,min}
 \numberwithin{equation}{section}
 
@@ -229,13 +231,16 @@ Their algorithm stops after a given number of bisections. For the present coarse
 finite weights from the fine Radau solution and load, stop all local
 searches on different time slabs at a common price, and choose the time partition by a shortest
 path argument in a graph of possible time intervals (see below) that penalizes mismatched traces.
+Figure~\ref{inst:fig-coarsening} illustrates the procedure described in detail below.
+
+\input{coarsen}
 
 \paragraph{Spatial weights.}
 Let $\F$ be the fine mesh after nested refinement, with solution $u_{\F}$.
 For $s>0$, let $\T^{\mathrm{floor}}(s)$ be the coarsest uniform refinement of the initial spatial mesh
 with ${\rm diam}(T)^2\leq \Const{rCFL}s$ for all $T\in\T^{\mathrm{floor}}(s)$.
 
-For each interval $I$ of its temporal refinement history, start the search at
+For each interval $I$ of its temporal refinement history of $\F$, start the search at
 $\T_I^{\mathrm{floor}}=\T^{\mathrm{floor}}(|I|/\Const{grad})$.
 Let $D_T$ and $\pi_T^p$ be the pointwise-in-time $L^2(T)$ projectors
 onto $\nabla\PP p(T)$ and $\PP p(T)$, respectively. Set
@@ -254,14 +259,16 @@ forming the spatial mesh $\T_J^{\F}$ on fine slab $J$:
  \widehat E_I(\T)=\sum_{T\in \T}\widehat e_I(T).
 \end{equation}
 
-\paragraph{Spatial search at price $\beta$.}
-For a leaf $T$, the priority with local weight $\widehat e_I(T)$ proposed in~\cite{inst:BFV} is
+\paragraph{Spatial search with budget $B$ and price $\beta$.}
+For each coarsening trial in the main algorithm (Algorithm~\ref{inst:algorithm}) below, fix $B$ and $\beta$. Perform the spatial search below for each $I$ in the temporal refinement history of $\F$.
+
+For an element $T$, the priority with local weight $\widehat e_I(T)$ proposed in~\cite{inst:BFV} is
 \begin{equation}\label{inst:priority}
  \mathfrak p(T)=\big(\nu(T)+1/\widehat e_I(T)\big)^{-1}
  \quad\text{if }\widehat e_I(T)>0,\qquad \mathfrak p(T)=0\quad\text{otherwise}.
 \end{equation}
 Following~\cite{inst:BFV}, we call a patch of spatial elements an \emph{executable necessary patch}, if it can be bisected conformingly and must
-be bisected in every conforming closure that bisects the marked leaf. For example, such a patch exists at the end of every mesh closure refinement chain. 
+be bisected in every conforming closure that bisects $T$. For example, such a patch exists at the end of every mesh closure refinement chain. 
 
 \begin{algorithmic}[1]
 \State Skip $I$ for this budget if $\#\T_I^{\mathrm{floor}}>B$.

@@ -1,0 +1,172 @@
+% Coarsening figure for Section 2.4 (Space-time coarsening).
+%
+% Preamble (add once, e.g. after \usepackage{graphicx}):
+%   \usepackage{tikz}
+%   \usetikzlibrary{arrows.meta}
+%
+% Usage: \input{coarsening_figure} at the desired place in Section 2.4,
+% reference with Figure~\ref{inst:fig-coarsening}.
+%
+% Macros used from the paper: \F, \tend.
+
+\definecolor{coarsPath}{HTML}{534AB7}
+\definecolor{coarsPathFill}{HTML}{CECBF6}
+\definecolor{coarsCand}{HTML}{888780}
+\definecolor{coarsCandFill}{HTML}{ECEAE3}
+\definecolor{coarsMark}{HTML}{F5BE66}
+
+\begin{figure}[htbp]
+\centering
+\footnotesize
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% (a) time tree and cheapest path
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{tikzpicture}[x=10.4cm,y=0.72cm,
+  cand/.style={draw=coarsCand,fill=coarsCandFill,rounded corners=1.5pt,line width=0.4pt},
+  onpath/.style={draw=coarsPath,fill=coarsPathFill,rounded corners=1.5pt,line width=0.4pt},
+  skipped/.style={draw=coarsCand,dashed,rounded corners=1.5pt,line width=0.5pt},
+  iface/.style={draw=coarsPath,line width=1pt},
+  ifacedot/.style={fill=coarsPath,circle,inner sep=1.3pt}]
+  % \timebar{style}{level}{t0}{t1}
+  \newcommand{\timebar}[4]{%
+    \path[#1] ([xshift=1pt]#3,-#2) rectangle ([xshift=-1pt]#4,-#2+0.6);}
+  \node[anchor=west,inner sep=0pt] at (0,0.95)
+    {\small\textbf{(a)} Cheapest path through the time tree of $\F$};
+  % level 0
+  \timebar{skipped}{0}{0}{1}
+  % level 1
+  \timebar{cand}{1}{0}{0.5}
+  \timebar{onpath}{1}{0.5}{1}
+  % level 2
+  \timebar{cand}{2}{0}{0.25}
+  \timebar{onpath}{2}{0.25}{0.5}
+  \timebar{cand}{2}{0.5}{0.75}
+  \timebar{cand}{2}{0.75}{1}
+  % level 3
+  \timebar{cand}{3}{0}{0.125}
+  \timebar{onpath}{3}{0.125}{0.25}
+  \timebar{cand}{3}{0.25}{0.375}
+  \timebar{cand}{3}{0.375}{0.5}
+  \timebar{cand}{3}{0.5}{0.625}
+  \timebar{cand}{3}{0.625}{0.75}
+  % level 4
+  \timebar{onpath}{4}{0}{0.0625}
+  \timebar{onpath}{4}{0.0625}{0.125}
+  \timebar{cand}{4}{0.125}{0.1875}
+  \timebar{cand}{4}{0.1875}{0.25}
+  % names of the selected intervals
+  \node at (0.03125,-3.7) {$I_1$};
+  \node at (0.09375,-3.7) {$I_2$};
+  \node at (0.1875,-2.7) {$I_3$};
+  \node at (0.375,-1.7) {$I_4$};
+  \node at (0.75,-0.7) {$I_5$};
+  % interfaces on the path
+  \draw[iface] (0.125,-3.4) -- (0.125,-3);
+  \draw[iface] (0.25,-2.4) -- (0.25,-2);
+  \draw[iface] (0.5,-1.4) -- (0.5,-1);
+  \node[ifacedot] at (0.0625,-3.7) {};
+  \node[ifacedot] at (0.125,-3.2) {};
+  \node[ifacedot] at (0.25,-2.2) {};
+  \node[ifacedot] at (0.5,-1.2) {};
+  % time axis with the slabs of the fine mesh
+  \draw[line width=0.5pt] (0,-4.55) -- (1,-4.55);
+  \foreach \t in {0,1}
+    \draw[line width=0.5pt] (\t,-4.4) -- (\t,-4.7);
+  \foreach \t in {0.0625,0.125,0.1875,0.25,0.375,0.5,0.625,0.75}
+    \draw[line width=0.5pt] (\t,-4.47) -- (\t,-4.63);
+  \node[anchor=north] at (0,-4.7) {$t=0$};
+  \node[anchor=north] at (1,-4.7) {$t=\tend$};
+  \node[anchor=north] at (0.5,-4.7) {slabs of $\F$};
+  % legend
+  \begin{scope}[xshift=10.75cm]
+    \draw[skipped] (0,0.12) rectangle +(0.33cm,0.36);
+    \node[anchor=west] at (0.45cm,0.3) {skipped, exceeds $B$};
+    \path[onpath] (0,-0.88) rectangle +(0.33cm,0.36);
+    \node[anchor=west] at (0.45cm,-0.7) {cheapest path};
+    \path[cand] (0,-1.88) rectangle +(0.33cm,0.36);
+    \node[anchor=west] at (0.45cm,-1.7) {other retained intervals};
+    \node[ifacedot] at (0.165cm,-2.7) {};
+    \node[anchor=west] at (0.45cm,-2.7) {edge cost $K_{\F}(I,J)$};
+    \node[anchor=west,inner xsep=0pt,align=left] at (0,-3.85)
+      {node cost\\$L_{\F}(I)+\widehat E_I(\T_I^{\mathrm{sel}})+\beta W_I$};
+  \end{scope}
+\end{tikzpicture}
+
+\vspace{1.2\baselineskip}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% (b) executable necessary patch at the end of a closure chain
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{tikzpicture}[x=0.9cm,y=0.9cm,
+  mesh/.style={draw=black!70,line width=0.4pt,line join=round},
+  refedge/.style={draw=coarsPath,line width=1.2pt,line cap=round},
+  chain/.style={-{Stealth[length=4pt,width=3.5pt]},line width=0.6pt},
+  sw/.style={line width=0.3pt}]
+  \node[anchor=west,inner sep=0pt] at (0,4.55)
+    {\small\textbf{(b)} One step of the spatial search on an interval $I$};
+  %---------------------------------------------------------- before
+  \fill[coarsMark] (2,2) -- (2,0) -- (1,1) -- cycle;
+  \fill[coarsCandFill] (4,0) -- (2,0) -- (2,2) -- cycle;
+  \fill[coarsPathFill] (4,4) -- (2,2) -- (4,0) -- (6,2) -- cycle;
+  \draw[mesh] (0,0) rectangle (8,4);
+  \draw[mesh] (0,0) -- (4,4) (4,0) -- (0,4)
+              (2,0) -- (2,2) (0,2) -- (2,2)
+              (2,0) -- (1,1) (0,2) -- (1,1)
+              (4,0) -- (8,4) (8,0) -- (4,4);
+  \draw[refedge] (4,0) -- (4,4);
+  \draw[chain] (1.8,1) -- (2.4,1);
+  \draw[chain] (2.85,0.85) -- (3.2,1.2);
+  \node at (1.5,1) {$T$};
+  \node at (2.62,0.42) {$T_1$};
+  \node at (3.45,2.1) {$T_2$};
+  \node at (4.6,2.1) {$T_3$};
+  % legend
+  \begin{scope}[shift={(8.5,0)}]
+    \node[anchor=west,inner xsep=0pt] at (0,3.75) {\textbf{Closure chain of $T$}};
+    \fill[coarsMark] (0,2.95) rectangle +(0.36,0.36);
+    \node[anchor=west] at (0.5,3.13) {marked leaf, maximal priority $\mathfrak p(T)$};
+    \filldraw[sw,fill=coarsCandFill,draw=coarsCand] (0,2.3) rectangle +(0.36,0.36);
+    \node[anchor=west] at (0.5,2.48) {coarser, must be bisected first};
+    \fill[coarsPathFill] (0,1.65) rectangle +(0.36,0.36);
+    \node[anchor=west] at (0.5,1.83) {executable necessary patch};
+    \draw[refedge] (0,1.18) -- +(0.36,0);
+    \node[anchor=west] at (0.5,1.18) {common refinement edge};
+    \draw[chain] (0,0.53) -- +(0.36,0);
+    \node[anchor=west] at (0.5,0.53) {crosses a refinement edge};
+  \end{scope}
+  %---------------------------------------------------------- step
+  \draw[chain] (4,-0.25) -- (4,-0.85);
+  \node[anchor=west] at (4.15,-0.55) {bisect the patch};
+  %---------------------------------------------------------- after
+  \begin{scope}[yshift=-4.59cm]
+    \fill[coarsMark] (2,2) -- (2,0) -- (1,1) -- cycle;
+    \fill[coarsPathFill!55] (2,0) rectangle (4,2);
+    \draw[mesh] (0,0) rectangle (8,4);
+    \draw[mesh] (0,0) -- (4,4) (4,0) -- (0,4)
+                (2,0) -- (2,2) (0,2) -- (2,2)
+                (2,0) -- (1,1) (0,2) -- (1,1)
+                (4,0) -- (8,4) (8,0) -- (4,4)
+                (4,0) -- (4,4);
+    \draw[refedge] (2,2) -- (6,2);
+    \node at (1.5,1) {$T$};
+    % legend
+    \begin{scope}[shift={(8.5,0)}]
+      \node[anchor=west,inner xsep=0pt] at (0,3.75) {\textbf{After bisecting the patch}};
+      \draw[refedge] (0,3.13) -- +(0.36,0);
+      \node[anchor=west] at (0.5,3.13) {new edges, $W\leftarrow W+1$};
+      \fill[coarsMark] (0,2.3) rectangle +(0.36,0.36);
+      \node[anchor=west] at (0.5,2.48)
+        {$T$ still a leaf, $\nu(T)\leftarrow\nu(T)+1/\widehat e_I(T)$};
+      \filldraw[sw,fill=coarsPathFill!55,draw=coarsPath!60] (0,1.65) rectangle +(0.36,0.36);
+      \node[anchor=west] at (0.5,1.83) {next patch if $T$ is marked again};
+    \end{scope}
+  \end{scope}
+\end{tikzpicture}
+\caption{Space--time coarsening. (a)~Every interval in the temporal
+refinement history of $\F$ whose spatial search stays within the budget $B$
+is a node of the graph (b)~Starting from the floor mesh, the spatial
+search marks a leaf $T$ of maximal priority \eqref{inst:priority}. Only
+the end of the chain is bisected. The search repeats while $\max\mathfrak p>\beta$
+and $W+1\le B$.}
+\label{inst:fig-coarsening}
+\end{figure}
