@@ -234,6 +234,9 @@ path argument in a graph of possible time intervals (see below) that penalizes m
 
 \paragraph{Spatial weights.}
 Let $\F$ be the fine mesh after nested refinement, with solution $u_{\F}$.
+For $s>0$, let $\T^{\mathrm{floor}}(s)$ be the coarsest uniform refinement of the initial spatial mesh
+with ${\rm diam}(T)^2\leq \Const{rCFL}s$ for all $T\in\T^{\mathrm{floor}}(s)$.
+
 For each interval $I$ of its temporal refinement history, start the search at
 $\T_I^{\mathrm{floor}}=\T^{\mathrm{floor}}(|I|/\Const{grad})$.
 Let $D_T$ and $\pi_T^p$ be the pointwise-in-time $L^2(T)$ projectors
@@ -455,7 +458,7 @@ These steps give \eqref{overview:qo} in the full parabolic graph norm.
 
 \paragraph{The precise conforming Binev search.}
 The coarsening strategy is quite standard, apart from the fact that we need to make sure that changing meshes through time does not lead to large derivatives. Therefore, we include the time-interface terms in the coarsening search. 
-Spatial coarsening considers the projections $\Pi_I^ku_{\F}$, which need not be continuous of time interfaces. 
+Spatial coarsening considers the projections $\Pi_I^ku_{\F}$, which need not be continuous over time interfaces. 
 By controling the temporal jumps of those projections, we can also control the quality of the continuous temporal approximation and thus obtain a quasi-optimal coarsend space-time mesh.
 
 \paragraph{Proof of instance optimality.}
@@ -1609,9 +1612,7 @@ matching tags: an untagged edge is tagged on both sides after
 refinement, while both halves of a split edge are untagged.
 
 Choose a uniform generation that refines all initial slab meshes.
-For $s>0$, let $\T^{\mathrm{floor}}(s)$ be the first uniform
-refinement of that generation with maximal squared diameter at
-most $\Const{rCFL}s$. In uniform generation $g$, each element
+ In uniform generation $g$, each element
 has volume comparable to $2^{-g}$, so its squared diameter is
 comparable to $2^{-2g/n}$. Choosing the first such generation gives
 \begin{equation}\label{gen:floor-count}
