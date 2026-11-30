@@ -481,7 +481,7 @@ $u_0$ only needs to be resolved on that first initial slab.
 These steps give \eqref{overview:qo} in the full parabolic graph norm.
 
 \paragraph{The precise conforming Binev search.}
-The coarsening strategy follows~\cite{insinst:BD} for the spatial approximation but additionally needs to find an optimal time partition.  We need to make sure that changing meshes through time does not lead to large derivatives. Therefore, we include the time-interface terms in the coarsening search. 
+The coarsening strategy follows~\cite{inst:BD} for the spatial approximation but additionally needs to find an optimal time partition.  We need to make sure that changing meshes through time does not lead to large derivatives. Therefore, we include the time-interface terms in the coarsening search. 
 Spatial coarsening considers the projections $\Pi_I^ku_{\F}$, which need not be continuous over time interfaces. 
 By controling the temporal jumps of those projections, we can also control the quality of the continuous temporal approximation and thus obtain a quasi-optimal coarsend space-time mesh. Once we can find quasi-optimal spatial meshes for each allowed time interval, finding the optimal time partition is done by checking each admissible time interval starting from $t=0$ and working towards $\tend$.
 
