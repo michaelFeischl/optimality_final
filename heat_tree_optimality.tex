@@ -4,7 +4,7 @@
 \usepackage[a4paper,margin=1in,headheight=\baselineskip]{geometry}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{microtype}
+\usepackage{microtype,comment}
 \usepackage[english]{babel}
 \usepackage[hidelinks,hypertexnames=false]{hyperref}
 \usepackage{graphicx}
@@ -352,8 +352,7 @@ all budgets in the unit-cost tree model, reusing the spatial searches.
 Count separately $O(N)$ queries each for $e_J(T)$ and $d(I)$, and the
 solves and estimator evaluations. The score test bounds each trial
 mesh by $3\Lambda B$ prisms, hence $O(N)$ prisms in total over the
-doubled budgets. See Lemma~\ref{gen:finite-work} and
-Section~\ref{sec:main-proof} below.
+doubled budgets.
 
 \begin{algorithm}[ht]
 \caption{Adaptive Radau method with conforming Binev coarsening}
@@ -383,7 +382,7 @@ reduction factors $0<\lambda<\mu<1$.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Optimality theorem}\label{sec:optimality}
-We state the main theorem of the work.
+We state the main theorem of the work under the assumptions made above.
 \begin{theorem}[Instance optimality in space and time]\label{gen:instance}
 Let $\QQ_0$ be an admissible initial mesh of $(0,\tend]\times\Omega$
 and $I_1$ its first time slab. Suppose that
@@ -425,7 +424,10 @@ The algorithm follows broadly the familiar refine and coarsen strategy first pro
 We use  the new ideas for quasi-orthogonality in time dependent problems~\cite{inst:Feischl} to show that a fixed number of refinements reduce the error estimator by a given factor. Then, we use a modification of the conforming version of Binev's tree coarsening~\cite{inst:BFV} to coarsen the space-time mesh and to make sure
 its size is minimal up to a constant factor.
 
-\paragraph{A nested phase, restarted after each coarsening.}
+In view of the (partial) LEAN certificate for Theorem~\ref{gen:instance}, we postpone the 
+long and technical proof to an upcoming paper and only give a brief overview of it below.
+
+\paragraph{Standard adaptive loop, restarted after each coarsening.}
 Fix an accepted mesh $\QQ_\ell$ and write
 $\F_0=\QQ_\ell\preceq \F_1\preceq\cdots$ for the temporary refinement
 sequence, $v_j=u_{\F_j}$.
@@ -481,7 +483,7 @@ $u_0$ only needs to be resolved on that first initial slab.
 These steps give \eqref{overview:qo} in the full parabolic graph norm.
 
 \paragraph{The precise conforming Binev search.}
-The coarsening strategy follows~\cite{inst:BD} for the spatial approximation but additionally needs to find an optimal time partition.  We need to make sure that changing meshes through time does not lead to large derivatives. Therefore, we include the time-interface terms in the coarsening search. 
+The coarsening strategy follows~\cite{inst:BD} and its conforming variant~\cite{inst:BFV} for the spatial approximation but additionally needs to find an optimal time partition.  We need to make sure that changing meshes through time does not lead to large derivatives. Therefore, we include the time-interface terms in the coarsening search. 
 Spatial coarsening considers the projections $\Pi_I^ku_{\F}$, which need not be continuous over time interfaces. 
 By controling the temporal jumps of those projections, we can also control the quality of the continuous temporal approximation and thus obtain a quasi-optimal coarsend space-time mesh. Once we can find quasi-optimal spatial meshes for each allowed time interval, finding the optimal time partition is done by checking each admissible time interval starting from $t=0$ and working towards $\tend$.
 
@@ -507,15 +509,35 @@ in space and $k=2$ in time. We measure the augmented error estimator
  = \sum_{I\in\I_{\QQ}}\eta_t(I)^2
    +\sum_{Q\in\QQ}\eta_x(Q)^2+\|1-P_\T1\|_{L^2(\Omega)}^2
 \end{equation}
-including the initial data oscillation term (this is outside the scope of Theorem~\ref{gen:instance}.
+including the initial data oscillation term. This experiment with
+$u_0=1$ is outside the scope of Theorem~\ref{gen:instance}.
 
+The common initial mesh has one time slab and 24 triangles, obtained
+by two uniform newest-vertex bisection generations of six root
+triangles. Time refinement uses $m=4$ equal children, as prescribed
+by $k=2$. We fix
+\[
+ \theta=0.5,\qquad \lambda=0.65,\qquad \mu=0.82,\qquad
+ \Const{grad}=4,\qquad \Const{rCFL}=128.
+\]
+Thus consecutive slab lengths may increase by at most a factor of
+four, and the reverse CFL condition in \eqref{model:admissible}
+uses the constant 128. In the coarsening search the floor
+uses $|I|/4$ and is never coarser than the initial triangulation.
+The bulk fraction applies to the squared estimator, whereas
+$\lambda$ and $\mu$ multiply the estimator itself. The latter
+factors were chosen empirically, without estimating the constant
+$K$ in Theorem~\ref{gen:instance}. In each phase, nested refinement
+continues until $\eta_{\rm aug}(\F)\le0.65\eta_{\rm aug}(\QQ_\ell)$.
+The budget search starts at $B=24$, sets
+$\tau=0.82\eta_{\rm aug}(\QQ_\ell)$ and $\beta=\tau^2/B$, and
+doubles $B$ after an unsuccessful trial. Each candidate passing
+the score test is solved anew and accepted only if its recomputed
+augmented estimator is at most $\tau$.
 
-The common initial mesh has one time slab and 24 triangles per slab. We apply Algorithm~\ref{inst:algorithm} to the augmented estimator
-with the additional initial-data term. The
-fine-mesh and acceptance tolerances are $0.65\eta_{\rm aug}(\QQ_\ell)$
-and $0.82\eta_{\rm aug}(\QQ_\ell)$, respectively. Each budget search
-starts at $B=24$. We chose these factors empirically and recomputed
-the estimator on each candidate passing the score test.
+The marking is designed to minimize
+$\#\mathcal M_t+\#\mathcal M_x$. It does not assert minimality of the
+resulting prism count.
 
 For the uniform comparison meshes define $\QQ_{g,j}$ by using $4^j$ uniform time slabs and $6\cdot2^g$
 triangles per slab, $j\ge0$, $g\ge2$. Thus at budget
@@ -529,7 +551,7 @@ $N$ the uniform value is
 Figure~\ref{gen:fig-constant} shows the estimator comparison and the
 final slab profile. Figures~\ref{gen:fig-spacetime-meshes} and~\ref{gen:fig-mesh-slices}
 show the actual generated meshes.
-\begin{figure}[htbp]
+\begin{figure}
 \centering
 \includegraphics[width=\linewidth]{output/planar/constant_mixed_rates.pdf}
 \caption{$u_0=1$: The left panel shows
@@ -542,9 +564,9 @@ endpoints.}
 
 
 
-\begin{figure}[p]
+\begin{figure}
 \centering
-\includegraphics[width=\linewidth]{output/planar/constant_spacetime_meshes.pdf}
+\includegraphics[width=\linewidth,trim={0 1.7cm 0 0},clip]{output/planar/constant_spacetime_meshes.pdf}
 \caption{$u_0=1$: Three-dimensional views of two accepted space--time meshes
 for the constant-data example. The exterior prism faces and end caps
 are shown; interior faces are hidden. Color encodes
@@ -552,9 +574,9 @@ the spatial bisection level, darker cells are finer.}
 \label{gen:fig-spacetime-meshes}
 \end{figure}
 
-\begin{figure}[p]
+\begin{figure}
 \centering
-\includegraphics[width=\linewidth]{output/planar/constant_mesh_slices.pdf}
+\includegraphics[width=\linewidth,trim={0 1.7cm 0 0},clip]{output/planar/constant_mesh_slices.pdf}
 \caption{$u_0=1$: Selected slabs of the $5764$-prism mesh: the initial layer,
 two intermediate times, and the final slab. Every spatial triangle
 is shown.}
@@ -567,7 +589,7 @@ We repeat the preceding experiment with $u_0=0$, keeping everything else unchang
 Figure~\ref{gen:fig-zero-rates} shows the estimator comparison and
 the final slab profile. Figures~\ref{gen:fig-zero-spacetime-meshes} and~\ref{gen:fig-zero-mesh-slices}
 show the generated meshes at accepted levels two and four.
-\begin{figure}[htbp]
+\begin{figure}
 \centering
 \includegraphics[width=\linewidth]{output/planar_zero_initial/constant_mixed_rates.pdf}
 \caption{$u_0=0$: The left panel shows
@@ -579,24 +601,24 @@ slabs, with marks at their endpoints.}
 \end{figure}
 
 
-\begin{figure}[p]
+\begin{figure}
 \centering
-\includegraphics[width=\linewidth]{output/planar_zero_initial/constant_spacetime_meshes.pdf}
+\includegraphics[width=\linewidth,trim={0 1.7cm 0 0},clip]{output/planar_zero_initial/constant_spacetime_meshes.pdf}
 \caption{$u_0=0$: Space--time meshes at accepted levels two and
 four, with $420$ and $1892$ prisms, respectively. The color scale
 shows the spatial bisection level.}
 \label{gen:fig-zero-spacetime-meshes}
 \end{figure}
 
-\begin{figure}[p]
+\begin{figure}
 \centering
-\includegraphics[width=\linewidth]{output/planar_zero_initial/constant_mesh_slices.pdf}
+\includegraphics[width=\linewidth,trim={0 1.7cm 0 0},clip]{output/planar_zero_initial/constant_mesh_slices.pdf}
 \caption{$u_0=0$: Four slabs of the $1892$-prism mesh: the first,
 second, fifth, and last. Every spatial triangle is shown.}
 \label{gen:fig-zero-mesh-slices}
 \end{figure}
 
-
+\begin{comment}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Stability and error estimates for the Radau method}
 \label{sec:radau-analysis}
@@ -2315,7 +2337,7 @@ level $j$, contraction gives a level $j+t$ with $1\le t\le L$
 and $\eta_{j+t}<\eta_j/C$, using the first zero estimator if
 reached earlier. Instance optimality gives $N_{j+t}>N_j/C$,
 while $N_{j+t}\le G^{t-1}N_{j+1}$. Thus $\#\F_j\lesssim N_{j+1}$.
-
+\end{comment}
 \bibliographystyle{alphaurl}
 \bibliography{heat_tree_optimality}
 \end{document}
