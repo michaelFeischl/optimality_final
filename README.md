@@ -1,6 +1,6 @@
-# Instance optimality paper: source and reproduction files
+# Instance optimality of a space-time adaptive Radau method: source and reproduction files
 
-This directory can be copied independently of its parent repository. It contains
+This directory contains
 the complete LaTeX source, the figures used by the paper, their numerical data,
 and all local Python modules needed to regenerate the data and figures.
 
