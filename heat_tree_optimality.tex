@@ -76,7 +76,7 @@ One of the earliest works~\cite{bdd} used an additional coarsening step to obtai
 The authors argue that this coarsening step is necessary for $hp$-refinement, as one can construct examples were pure refinement misses optimal meshes. The basic idea is
 to follow the standard adaptive loop until one measures reduction of the estimator by a fixed factor. Then, one uses the coarsening routine to trim over refinement from the mesh.
 
-We follow this route for space-time adaptivity. Our recent work~\cite{timeadapt} forms the basis for this algorithm, as it already shows linear convergence of an adaptive time-refinement loop for Radau timestepping for the heat equation. We extend these results to obtain linear convergence of adaptive space-time refinement for time slab meshes, i.e., adaptive time steps with possibly different adaptive spatial meshes attached to each time step. We use the inf-sup stability of the underlying discretization together with new quasi-orthogonality results~\cite{qogeo,infsup} to show that the standard adaptive loop for adaptive time-slab meshes leads to a reduction of the error estimator after a fixed number of iterations. Then, we show that a coarsening algorithm, that reapproximates the current discrete solution starting from the initial mesh based on~\cite{inst:BD} finds instance optimal space-time meshes in almost linear cost.
+We follow this route for space-time adaptivity. Our recent work~\cite{FHN2026} forms the basis for this algorithm, as it already shows linear convergence of an adaptive time-refinement loop for Radau timestepping for the heat equation. We extend these results to obtain linear convergence of adaptive space-time refinement for time slab meshes, i.e., adaptive time steps with possibly different adaptive spatial meshes attached to each time step. We use the inf-sup stability of the underlying discretization together with new quasi-orthogonality results~\cite{qogeo,infsup} to show that the standard adaptive loop for adaptive time-slab meshes leads to a reduction of the error estimator after a fixed number of iterations. Then, we show that a coarsening algorithm, that reapproximates the current discrete solution starting from the initial mesh based on~\cite{inst:BD} finds instance optimal space-time meshes in almost linear cost.
 
 Our method is restricted to adaptive time-slab meshes with a certain temporal grading condition, i.e., the time steps must not increase too quickly. While fully unstructured adaptive meshes would be attractive from an approximation theory point of view, time slabs have the big advantage that the method can still be used in classical time stepping fashion without a large memory overhead.
 
@@ -424,9 +424,11 @@ The algorithm follows broadly the familiar refine and coarsen strategy first pro
 We use  the new ideas for quasi-orthogonality in time dependent problems~\cite{inst:Feischl} to show that a fixed number of refinements reduce the error estimator by a given factor. Then, we use a modification of the conforming version of Binev's tree coarsening~\cite{inst:BFV} to coarsen the space-time mesh and to make sure
 its size is minimal up to a constant factor.
 
-In view of the (partial) LEAN certificate for Theorem~\ref{gen:instance}, we postpone the 
-long and technical proof to an upcoming paper and only give a brief overview of it below.
-
+The growing use of AI in mathematical research underscores the importance of transparent verification; in this spirit, we provide a partial Lean certificate for Theorem~\ref{gen:instance}, with its scope and assumptions stated explicitly.
+We outline the main proof arguments below and reserve the full technical proof for a forthcoming paper.
+A full Lean certificate was beyond the computational budget available to the authors, however, we believe that the
+two dimensional case contains all major difficulties and we have high confidence in the few external references the LEAN certificate uses as assumptions.
+See \url{https://github.com/michaelFeischl/space-time-optimality-LEANv2} for details on the certificate.
 \paragraph{Standard adaptive loop, restarted after each coarsening.}
 Fix an accepted mesh $\QQ_\ell$ and write
 $\F_0=\QQ_\ell\preceq \F_1\preceq\cdots$ for the temporary refinement
@@ -440,7 +442,7 @@ D\"orfler marking and the perturbation estimates yield
  \eta_{j+1}^2\le a\eta_j^2+
  B\|v_{j+1}-v_j\|_\X^2,\qquad 0<a<1.
 \]
-We use the following precise form of relaxed quasi-orthogonality:
+We use the following precise form of relaxed quasi-orthogonality from~\cite{infsup,qogeo}:
 \begin{equation}\label{overview:qo}
  \sum_{j=s}^{s+L-1}\|v_{j+1}-v_j\|_\X^2
  \le C_{\rm qo}(L-1)\eta_s^2,\qquad
@@ -453,25 +455,24 @@ Summing the estimator recurrence therefore gives
  \le \frac{a+B C_{\rm qo}(L-1)}{(1-a)L}\eta_s^2.
 \]
 A fixed number $L_\lambda$ of steps thus suffices to reach
-$\eta(\F)\le\lambda\eta(\QQ_\ell)$
-(Lemma~\ref{inst:reduction}). The argument requires no
+$\eta(\F)\le\lambda\eta(\QQ_\ell)$. The argument requires no
 minimal-cardinality marking and works for every $0<\theta\le1$.
 
-\paragraph{The Radau modifications behind quasi-orthogonality.}
-We repeat the arguments of~\cite{FHN2026} for completeness.
+\paragraph{Space-time modifications behind quasi-orthogonality.}
+The main step is to show uniform inf-sup stability of the discretization. This is done in~\cite{FHN2026} for a time-adaptive Radau method with fixed spatial meshes and can be extended to the present setting.
+
 Two features prevent a direct application of a fixed-form Galerkin
 argument. The collocation test space changes its temporal shape when
 a slab is split, and the discrete load uses the mesh-dependent
-projection $\Pi_\mathcal I^k f$. Lemma~\ref{radau:lem:alt_test_space}
-constructs a bounded adjoint lifting $R_\mathcal I^\dagger$ whose
+projection $\Pi_\mathcal I^k f$. We
+construct a bounded adjoint lifting $R_\mathcal I^\dagger$ whose
 range $D^\dagger(\QQ)$ is nested under refinement. Its functions
 have degree $k-2$ on the $m$ children of each slab; the choice
 $m=\max\{2,6-k\}$ supplies the moment and endpoint conditions
 needed for this construction. The resulting formulation uses the
 continuous parabolic bilinear form.
 
-To obtain a fixed right-hand side as well, the proof of
-Theorem~\ref{radau:thm:general_quasi_orthogonality} introduces the
+To obtain a fixed right-hand side as well, we introduce the
 projected load as a second unknown in a nested polynomial space.
 The resulting product problem is uniformly inf--sup stable, so the
 finite-chain quasi-orthogonality result of~\cite{inst:Feischl} applies.
@@ -482,7 +483,7 @@ and its polynomial load contribution cancel in increments. Thus
 $u_0$ only needs to be resolved on that first initial slab.
 These steps give \eqref{overview:qo} in the full parabolic graph norm.
 
-\paragraph{The precise conforming Binev search.}
+\paragraph{The coarsening step.}
 The coarsening strategy follows~\cite{inst:BD} and its conforming variant~\cite{inst:BFV} for the spatial approximation but additionally needs to find an optimal time partition.  We need to make sure that changing meshes through time does not lead to large derivatives. Therefore, we include the time-interface terms in the coarsening search. 
 Spatial coarsening considers the projections $\Pi_I^ku_{\F}$, which need not be continuous over time interfaces. 
 By controling the temporal jumps of those projections, we can also control the quality of the continuous temporal approximation and thus obtain a quasi-optimal coarsend space-time mesh. Once we can find quasi-optimal spatial meshes for each allowed time interval, finding the optimal time partition is done by checking each admissible time interval starting from $t=0$ and working towards $\tend$.
