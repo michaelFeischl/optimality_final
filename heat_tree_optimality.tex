@@ -52,18 +52,38 @@
 \maketitle
 \begin{abstract}
 We prove instance optimality for the residual estimator of a space--time
-Radau finite element method for the heat equation. Starting from the
-last accepted mesh, the algorithm first uses D\"orfler marking to reduce
-the estimator. It then constructs a new time partition and new conforming
-spatial meshes by tree approximation of the fine Galerkin solution.
-The estimator on each accepted mesh is minimal up to a fixed factor
-among all admissible space--time meshes with a correspondingly smaller
-prism count. The result permits independent space and time refinement,
-general piecewise time-regular loads, and discrete initial traces.
+Radau finite element method for the heat equation. The algorithm first uses D\"orfler marking to reduce
+the estimator by a constant factor. It then constructs a new time partition and new conforming
+spatial meshes by coarsening of the fine Galerkin solution.
 \end{abstract}
 
 \section{Introduction}\label{sec:introduction}
-TBD
+The theory of optimal adaptive mesh refinement originated from breakthrough results by Binev, Dahmen, DeVore~\cite{bdd}, Stevenson~\cite{stevenson07}, and Cascon, Kreuzer, Nochetto, Siebert~\cite{ckns}, who showed that a standard adaptive loop of the form
+\begin{align*}
+    \fbox{Solve}\longrightarrow\fbox{Estimate}\longrightarrow\fbox{Mark}\longrightarrow\fbox{Refine}
+\end{align*}
+produces optimal convergence rates for the Poisson problem. 
+The new ideas inspired a flurry of research in this area, extending the results to many other model problems, see e.g.,~\cite{ks,cn} for conforming methods,~\cite{BeMao10,ncstokes3}    
+for nonconforming methods,~\cite{LCMHJX,CR2012} for mixed formulations, and~\cite{fkmp,gantumur} for boundary integral equations.
+For a comprehensive overview, we refer to~\cite{carstensen_2014,actaadaptive}. 
+
+One of the earliest works~\cite{bdd} used an additional coarsening step to obtain the optimality results, i.e.,
+\begin{align*}
+    \fbox{Solve}\longrightarrow\fbox{Estimate}\longrightarrow\fbox{Mark}\longrightarrow\fbox{Refine}\longrightarrow\fbox{Coarsen}
+\end{align*} This coarsening step was later used to show optimality of $hp$-adaptive FEM in~\cite{hpopt}.
+The authors argue that this coarsening step is necessary for $hp$-refinement, as one can construct examples were pure refinement misses optimal meshes. The basic idea is
+to follow the standard adaptive loop until one measures reduction of the estimator by a fixed factor. Then, one uses the coarsening routine to trim over refinement from the mesh.
+
+We follow this route for space-time adaptivity. Our recent work~\cite{timeadapt} forms the basis for this algorithm, as it already shows linear convergence of an adaptive time-refinement loop for Radau timestepping for the heat equation. We extend these results to obtain linear convergence of adaptive space-time refinement for time slab meshes, i.e., adaptive time steps with possibly different adaptive spatial meshes attached to each time step. We use the inf-sup stability of the underlying discretization together with new quasi-orthogonality results~\cite{qogeo,infsup} to show that the standard adaptive loop for adaptive time-slab meshes leads to a reduction of the error estimator after a fixed number of iterations. Then, we show that a coarsening algorithm, that reapproximates the current discrete solution starting from the initial mesh based on~\cite{inst:BD} finds instance optimal space-time meshes in almost linear cost.
+
+Our method is restricted to adaptive time-slab meshes with a certain temporal grading condition, i.e., the time steps must not increase too quickly. While fully unstructured adaptive meshes would be attractive from an approximation theory point of view, time slabs have the big advantage that the method can still be used in classical time stepping fashion without a large memory overhead.
+
+
+Other methods for space-time adaptivity with theoretical guarantees use non-standard discretizations of the time-dependent problem, e.g.,~\cite{diening2025} where the authors find a symmetric reformulation of the heat equation in non-standard Sobolev spaces, or~\cite{FUHRER202127,GaSte24} where a least squares reformulation is used for adaptivity.  
+We also mention~\cite{adaptiveG,adaptiveDG}, which develop adaptive time stepping algorithms for parabolic problems that are guaranteed to reach the final time and obey a given error tolerance.
+
+Adaptive wavelet discretizations~\cite{wavelet_schwab} are known to be optimal for quite some time now but come with challenging implementation and other restrictions. See also~\cite{halfwavelet} for a hybrid, wavelet-in-time approach.
+
 
 Section~\ref{inst:section} defines the discretization, estimator and
 algorithm. Section~\ref{sec:optimality} states the main result and
@@ -459,9 +479,9 @@ $u_0$ only needs to be resolved on that first initial slab.
 These steps give \eqref{overview:qo} in the full parabolic graph norm.
 
 \paragraph{The precise conforming Binev search.}
-The coarsening strategy is quite standard, apart from the fact that we need to make sure that changing meshes through time does not lead to large derivatives. Therefore, we include the time-interface terms in the coarsening search. 
+The coarsening strategy follows~\cite{insinst:BD} for the spatial approximation but additionally needs to find an optimal time partition.  We need to make sure that changing meshes through time does not lead to large derivatives. Therefore, we include the time-interface terms in the coarsening search. 
 Spatial coarsening considers the projections $\Pi_I^ku_{\F}$, which need not be continuous over time interfaces. 
-By controling the temporal jumps of those projections, we can also control the quality of the continuous temporal approximation and thus obtain a quasi-optimal coarsend space-time mesh.
+By controling the temporal jumps of those projections, we can also control the quality of the continuous temporal approximation and thus obtain a quasi-optimal coarsend space-time mesh. Once we can find quasi-optimal spatial meshes for each allowed time interval, finding the optimal time partition is done by checking each admissible time interval starting from $t=0$ and working towards $\tend$.
 
 \paragraph{Proof of instance optimality.}
 This, again, is rather standard.
@@ -2294,7 +2314,6 @@ and $\eta_{j+t}<\eta_j/C$, using the first zero estimator if
 reached earlier. Instance optimality gives $N_{j+t}>N_j/C$,
 while $N_{j+t}\le G^{t-1}N_{j+1}$. Thus $\#\F_j\lesssim N_{j+1}$.
 
-\nocite{inst:BD}
 \bibliographystyle{alphaurl}
 \bibliography{heat_tree_optimality}
 \end{document}
